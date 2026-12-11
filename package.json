@@ -1,0 +1,13 @@
+{
+  "name": "uno-equacao-web",
+  "version": "0.1.0",
+  "description": "Versão web do Uno-Equação: jogo de cartas para treinar equações do 1º grau",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "simulate": "node scripts/simulate.js 1000",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}
