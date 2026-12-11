@@ -41,7 +41,7 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
-| 1 | Partida básica | O aluno joga uma partida inteira contra bots usando Resolver, Trocar e Comprar, e vence ou perde | pending | — |
+| 1 | Partida básica | O aluno joga uma partida inteira contra bots usando Resolver, Trocar e Comprar, e vence ou perde | in-progress | `.claude/plans/marco-1-partida-basica.plan.md` |
 | 2 | Regras completas | Cartas especiais, interrupção "Equação!", "Última!" e punições funcionam como no manual | pending | — |
 | 3 | Aprendizado | Ao errar, o aluno vê a resolução passo a passo; ao fim, vê suas estatísticas da partida | pending | — |
 | 4 | Publicação | O jogo está no ar num link público, jogável no celular | pending | — |
