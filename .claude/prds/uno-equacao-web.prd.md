@@ -47,18 +47,21 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 | 4 | Publicação | O jogo está no ar num link público, jogável no celular | pending | — |
 | 5 | Online (futuro) | Amigos jogam juntos, cada um no seu aparelho | pending | — |
 
+## Decisions
+- [x] Os bots têm **3 níveis de dificuldade** (Fácil, Médio, Difícil), que mudam velocidade, acerto e estratégia. Valores iniciais em `docs/regras.md`, seção 9.
+- [x] O limite de 10 segundos por jogada é **opcional** (desligado ou ligado nas configurações da partida).
+- [x] A janela de reação da interrupção "Equação!" **depende da dificuldade dos bots**: quanto mais difícil, mais rápido o bot interrompe.
+- [x] As cartas verdes mostram **fração e decimal**, como nas cartas físicas (ex.: 5/2 e 2,50).
+
 ## Open Questions
-- [ ] Os bots devem ter níveis de dificuldade (velocidade e acerto)? Quantos?
-- [ ] O limite de 10 segundos por jogada vale no treino individual, ou deve ser opcional?
-- [ ] Como funciona a interrupção "Equação!" contra bots: quanto tempo o aluno tem para reagir antes de um bot interromper?
-- [ ] As frações aparecem como fração (5/2), decimal (2,5) ou os dois, como nas cartas físicas?
+- [ ] Os valores iniciais de dificuldade dos bots são bons? — needs validation via teste com alunos.
 - [ ] O professor precisa de algum jeito de ver o progresso do aluno, mesmo sem login?
 - [ ] O visual deve reaproveitar a arte das cartas físicas?
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Bots rápidos demais tornam a interrupção frustrante | Alta | Alto | Tempo de reação dos bots configurável; começar lento |
+| Bots rápidos demais tornam a interrupção frustrante | Alta | Alto | 3 níveis de dificuldade; o Fácil reage devagar |
 | Partidas longas demais para treino (cartas acumulam) | Média | Médio | Opção de partida curta (menos cartas iniciais ou limite de tempo) |
 | Sem regras online pensadas, o modo online exige reescrever o jogo | Média | Alto | Regras do jogo separadas da interface desde o marco 1 |
 | Aluno joga "no chute" sem fazer a conta | Média | Alto | Punição por erro e exibição da resolução passo a passo |

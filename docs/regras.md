@@ -39,7 +39,7 @@ Vence quem primeiro ficar sem cartas verdes. Cartas de ação que sobrarem na m�
 
 ## 4. Turno
 
-Na sua vez, o jogador faz **uma** destas jogadas, dentro do tempo limite (10 s no manual; **[aberto]** se é obrigatório no treino individual):
+Na sua vez, o jogador faz **uma** destas jogadas, dentro do tempo limite de 10 s. **[web]** O limite é opcional e vem desligado; o aluno liga nas configurações da partida. Se o tempo acabar, o jogador compra 1 carta e passa a vez.
 
 1. **Resolver** — descarta a carta verde igual à solução da equação da mesa.
 2. **Trocar** — joga uma carta azul ou vermelha da mão por cima da carta de mesma cor na mesa e anuncia a nova equação. Se tiver a solução da nova equação, pode descartá-la na mesma jogada (combo).
@@ -52,21 +52,38 @@ Depois da jogada, a vez passa ao próximo jogador no sentido atual.
 
 Sempre que a equação da mesa mudar (por Trocar ou Inverte Sinal), qualquer outro jogador que tiver a solução pode descartá-la imediatamente, fora da sua vez. Depois disso o jogo continua normalmente com o próximo jogador depois de quem tinha a vez.
 
-- **[web]** Abre-se uma janela de reação após cada mudança de equação. **[aberto]** Duração da janela e tempo de reação dos bots.
+- **[web]** Abre-se uma janela de reação após cada mudança de equação. Cada bot que tem a solução interrompe depois do seu tempo de reação, que depende da dificuldade (seção 9). Se o aluno tiver a solução, ele pode interromper antes do bot mais rápido.
 - **[web]** Se mais de um jogador puder interromper, vale quem reagir primeiro.
 
 ## 6. Validação e punições
 
 - Descarte errado: a carta volta para a mão e o jogador compra 1 carta verde de punição.
 - **[web]** O jogo valida automaticamente; ao errar, mostra a resolução passo a passo (ex.: 2x − 8 = 0 → 2x = 8 → x = 4).
-- Ao ficar com 1 carta verde, o jogador deve anunciar "Última!". Se esquecer e for pego antes da próxima jogada, compra 2 cartas verdes. **[web]** Botão "Última!" para o aluno; bots anunciam sozinhos com chance de esquecer **[aberto]**.
+- Ao ficar com 1 carta verde, o jogador deve anunciar "Última!". Se esquecer e for pego antes da próxima jogada, compra 2 cartas verdes. **[web]** Botão "Última!" para o aluno; bots anunciam sozinhos, com chance de esquecer que depende da dificuldade (seção 9). O aluno pode denunciar um bot que esqueceu, e um bot pode denunciar o aluno.
 
 ## 7. Montes vazios
 
 - Monte Verde vazio: embaralhe as cartas verdes descartadas para formar um novo monte.
 - Monte de Ação vazio: embaralhe as cartas de ação descartadas, deixando na mesa só as duas cartas da equação atual.
 
-## 8. Exemplo de jogada
+## 8. Exibição das cartas verdes
+
+**[web]** Como nas cartas físicas, cada carta verde mostra o valor em fração e em decimal com duas casas, por exemplo 5/2 e 2,50, ou −1/5 e −0,20. Valores inteiros aparecem só como inteiro (4, −16).
+
+## 9. Dificuldade dos bots
+
+**[web]** Valores iniciais, a ajustar depois dos testes com alunos. A dificuldade vale para todos os bots da partida.
+
+| | Fácil | Médio | Difícil |
+|---|---|---|---|
+| Tempo para jogar na sua vez | 4–6 s | 2–4 s | 1–2 s |
+| Tempo de reação para "Equação!" | 6–8 s | 3–5 s | 1,5–2,5 s |
+| Chance de errar um descarte | 20% | 8% | 0% |
+| Chance de esquecer "Última!" | 50% | 20% | 5% |
+| Usa Trocar para fazer combo | Às vezes | Sempre que puder | Sempre que puder |
+| Estratégia com cartas especiais | Joga assim que pode | Joga quando não tem outra jogada | Guarda Pula e Compra 2 para quem está com menos cartas |
+
+## 10. Exemplo de jogada
 
 Mesa: a = 2, b = −8 → 2x − 8 = 0 → x = 4.
 
