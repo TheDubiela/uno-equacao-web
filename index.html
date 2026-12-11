@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uno-Equação</title>
+  <meta name="description" content="Jogo de cartas para treinar equações do 1º grau (ax + b = 0).">
+  <link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+  <main id="app">
+    <section id="setup" class="setup">
+      <h1 class="setup__title">Uno-Equação</h1>
+      <p class="setup__lead">Descarte a carta verde com a solução de <strong>ax + b = 0</strong>. Quem ficar sem cartas verdes primeiro vence.</p>
+      <form id="setup-form" class="setup__form">
+        <fieldset>
+          <legend>Adversários</legend>
+          <label><input type="radio" name="bots" value="2" checked> 2 bots</label>
+          <label><input type="radio" name="bots" value="3"> 3 bots</label>
+        </fieldset>
+        <fieldset>
+          <legend>Dificuldade</legend>
+          <label><input type="radio" name="difficulty" value="facil" checked> Fácil</label>
+          <label><input type="radio" name="difficulty" value="medio"> Médio</label>
+          <label><input type="radio" name="difficulty" value="dificil"> Difícil</label>
+        </fieldset>
+        <button type="submit" class="button button--primary">Começar partida</button>
+      </form>
+      <details class="setup__rules">
+        <summary>Como jogar</summary>
+        <ul>
+          <li><strong>Resolver:</strong> toque na carta verde que resolve a equação da mesa.</li>
+          <li><strong>Trocar:</strong> toque numa carta azul (a) ou vermelha (b) para trocar a da mesa. Se você tiver a solução da nova equação, toque nela para descartar junto (combo).</li>
+          <li><strong>Comprar:</strong> sem jogada boa, compre uma carta verde ou de ação.</li>
+          <li>Errou o descarte? A carta volta e você compra 1 verde.</li>
+        </ul>
+      </details>
+    </section>
+    <section id="game" class="game" hidden></section>
+  </main>
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

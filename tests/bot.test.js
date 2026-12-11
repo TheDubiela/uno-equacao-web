@@ -49,6 +49,20 @@ test('sem jogada útil, o bot compra', () => {
   assert.equal(a.type, 'draw');
 });
 
+test('sem combo e com a mão de ação cheia, o bot troca por um valor diferente do da mesa', () => {
+  const s = scenario();
+  s.players[0].green = [{ id: 'g20', color: 'C', value: frac(20) }];
+  s.players[0].action = [
+    { id: 'A2', color: 'A', value: 2 },
+    { id: 'B-8', color: 'B', value: -8 },
+    { id: 'B1', color: 'B', value: 1 },
+  ];
+  for (let seed = 0; seed < 50; seed += 1) {
+    const a = chooseAction(s, 'b0', DIFFICULTIES.dificil, createRng(seed));
+    assert.deepEqual(a, { type: 'swap', playerId: 'b0', cardId: 'B1' });
+  }
+});
+
 test('bot fácil às vezes erra o descarte', () => {
   const s = scenario();
   s.players[0].green = [{ id: 'g4', color: 'C', value: frac(4) }, { id: 'g1', color: 'C', value: frac(1) }];

@@ -19,7 +19,7 @@ export function chooseAction(state, botId, difficulty, rng) {
   return tryResolve(state, bot, difficulty, rng)
     ?? tryCombo(state, bot, difficulty, rng)
     ?? tryDrawAction(state, bot)
-    ?? trySwapAnyway(bot, rng)
+    ?? trySwapToChangeEquation(state, bot, rng)
     ?? { type: 'draw', playerId: bot.id, pile: 'green' };
 }
 
@@ -50,9 +50,14 @@ function tryDrawAction(state, bot) {
   return { type: 'draw', playerId: bot.id, pile: 'action' };
 }
 
-function trySwapAnyway(bot, rng) {
-  if (bot.action.length === 0) return null;
-  return { type: 'swap', playerId: bot.id, cardId: pickRandom(bot.action, rng).id };
+function trySwapToChangeEquation(state, bot, rng) {
+  const changing = bot.action.filter((card) => card.value !== tableCardFor(state, card).value);
+  if (changing.length === 0) return null;
+  return { type: 'swap', playerId: bot.id, cardId: pickRandom(changing, rng).id };
+}
+
+function tableCardFor(state, card) {
+  return card.color === 'A' ? state.table.a : state.table.b;
 }
 
 function solutionAfterSwap(state, card) {
