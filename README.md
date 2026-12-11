@@ -43,6 +43,7 @@ O motor de regras não conhece a interface nem o relógio: toda jogada é uma a�
 - [Requisitos (PRD)](.claude/prds/uno-equacao-web.prd.md) — problema, público, escopo e marcos.
 - [Regras do jogo](docs/regras.md) — especificação funcional das regras.
 - [Plano do marco 1](.claude/plans/marco-1-partida-basica.plan.md)
+- [Cartas para imprimir (PDF, frente e verso)](material/)
 
 ## Créditos
 

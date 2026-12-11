@@ -43,9 +43,16 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 |---|---|---|---|---|
 | 1 | Partida básica | O aluno joga uma partida inteira contra bots usando Resolver, Trocar e Comprar, e vence ou perde | in-progress | `.claude/plans/marco-1-partida-basica.plan.md` |
 | 2 | Regras completas | Cartas especiais, interrupção "Equação!", "Última!" e punições funcionam como no manual | pending | — |
-| 3 | Aprendizado | Ao errar, o aluno vê a resolução passo a passo; ao fim, vê suas estatísticas da partida | pending | — |
-| 4 | Publicação | O jogo está no ar num link público, jogável no celular | pending | — |
-| 5 | Online (futuro) | Amigos jogam juntos, cada um no seu aparelho | pending | — |
+| 3 | Visual e materiais | As cartas do jogo usam a mesma arte das cartas físicas, e o menu tem "Regras" (leitura no jogo) e "Baixar cartas" (PDFs para imprimir) | pending | — |
+| 4 | Aprendizado | Ao errar, o aluno vê a resolução passo a passo; ao fim, vê suas estatísticas da partida | pending | — |
+| 5 | Publicação | O jogo está no ar num link público, jogável no celular | pending | — |
+| 6 | Online (futuro) | Amigos jogam juntos, cada um no seu aparelho | pending | — |
+
+### Marco 3 — Visual e materiais (requisitos)
+- **Arte das cartas:** frente e verso das cartas no jogo iguais às cartas físicas dos 4 baralhos (azul, vermelho, verde e roxo), legíveis no celular. Fonte da arte: os PDFs em `material/`.
+- **Regras no menu:** uma opção "Regras" na tela inicial e durante a partida, com as regras de `docs/regras.md` escritas para o aluno, sem sair do jogo.
+- **Baixar cartas:** uma opção "Baixar cartas" com os 4 PDFs de impressão frente e verso (A4), para quem quiser jogar a versão física.
+- **Restrição:** o jogo deve continuar leve no celular; as imagens usadas no jogo são versões reduzidas, e os PDFs só são baixados quando o aluno pede.
 
 ## Decisions
 - [x] Os bots têm **3 níveis de dificuldade** (Fácil, Médio, Difícil), que mudam velocidade, acerto e estratégia. Valores iniciais em `docs/regras.md`, seção 9.
