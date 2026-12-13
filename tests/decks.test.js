@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blueDeck, redDeck, greenDeck } from '../src/engine/decks.js';
+import { blueDeck, redDeck, greenDeck, purpleDeck } from '../src/engine/decks.js';
 import { fromDivision, equals } from '../src/engine/fraction.js';
 
 test('baralho A (azul) tem 16 cartas: ±1, ±2, ±4, ±5, duas de cada (regras §1)', () => {
@@ -49,4 +49,16 @@ test('toda combinação de azul e vermelho tem solução no verde (regras §1)',
 test('cada carta tem id único', () => {
   const all = [...blueDeck(), ...redDeck(), ...greenDeck()];
   assert.equal(new Set(all.map((c) => c.id)).size, all.length);
+});
+
+test('baralho D (roxo) tem 4 Inverte Sinal, 2 Pula, 2 Inverte o Sentido e 2 Compra 2 (regras §1)', () => {
+  const deck = purpleDeck();
+  assert.equal(deck.length, 10);
+  assert.ok(deck.every((c) => c.color === 'D'));
+  const count = (kind) => deck.filter((c) => c.kind === kind).length;
+  assert.equal(count('invert'), 4);
+  assert.equal(count('skip'), 2);
+  assert.equal(count('reverse'), 2);
+  assert.equal(count('draw2'), 2);
+  assert.equal(new Set(deck.map((c) => c.id)).size, 10);
 });

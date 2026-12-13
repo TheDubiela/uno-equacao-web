@@ -35,3 +35,27 @@ test('descreve eventos em português', () => {
   assert.equal(describeEvent({ type: 'drew', playerId: 'p1', pile: 'action' }, names), 'Bot 1 comprou uma carta de ação.');
   assert.equal(describeEvent({ type: 'win', playerId: 'p0' }, names), 'Você venceu a partida!');
 });
+
+test('descreve os eventos do marco 2', () => {
+  const n = { p0: 'Você', p1: 'Bot 1', p2: 'Bot 2' };
+  assert.equal(
+    describeEvent({ type: 'claimed', playerId: 'p2', correct: true, card: { value: frac(-2) } }, n),
+    'Bot 2 disse "Equação!" e descartou −2.',
+  );
+  assert.equal(
+    describeEvent({ type: 'claimed', playerId: 'p0', correct: false, card: { value: frac(5, 2) } }, n),
+    'Você disse "Equação!" com 5/2, mas errou.',
+  );
+  assert.equal(describeEvent({ type: 'special', playerId: 'p1', kind: 'invert', target: 'b' }, n), 'Bot 1 inverteu o sinal do b.');
+  assert.equal(describeEvent({ type: 'special', playerId: 'p1', kind: 'skip' }, n), 'Bot 1 jogou Pula.');
+  assert.equal(describeEvent({ type: 'special', playerId: 'p1', kind: 'reverse' }, n), 'Bot 1 jogou Inverte o Sentido.');
+  assert.equal(describeEvent({ type: 'special', playerId: 'p1', kind: 'draw2' }, n), 'Bot 1 jogou Compra 2.');
+  assert.equal(describeEvent({ type: 'inverted', playerId: 'p1', target: 'b' }, n), '');
+  assert.equal(describeEvent({ type: 'announced-last', playerId: 'p1' }, n), 'Bot 1: "Última!"');
+  assert.equal(
+    describeEvent({ type: 'denounced', playerId: 'p2', targetId: 'p0', amount: 2 }, n),
+    'Bot 2 percebeu que Você esqueceu o "Última!": +2 cartas verdes.',
+  );
+  assert.equal(describeEvent({ type: 'drew', playerId: 'p1', pile: 'green', amount: 4 }, n), 'Bot 1 comprou 4 cartas verdes.');
+  assert.equal(describeEvent({ type: 'drew', playerId: 'p1', pile: 'green', amount: 1 }, n), 'Bot 1 comprou uma carta verde.');
+});

@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, applyAction, solution, currentPlayer, countCards } from '../src/engine/game.js';
+import {
+  createGame, applyAction, solution, currentPlayer, countCards, tableValues,
+} from '../src/engine/game.js';
 import { frac, equals } from '../src/engine/fraction.js';
 
 const PLAYERS = [
@@ -8,7 +10,7 @@ const PLAYERS = [
   { id: 'p1', name: 'Bot 1', isBot: true },
   { id: 'p2', name: 'Bot 2', isBot: true },
 ];
-const TOTAL = 16 + 24 + 40;
+const TOTAL = 16 + 24 + 40 + 10;
 
 function newGame(seed = 42) {
   return createGame({ players: PLAYERS, seed });
@@ -35,10 +37,10 @@ test('preparação: equação na mesa, 5 verdes e 3 de ação por jogador (regra
     assert.equal(p.green.length, 5);
     assert.equal(p.action.length, 3);
     assert.ok(p.green.every((c) => c.color === 'C'));
-    assert.ok(p.action.every((c) => c.color === 'A' || c.color === 'B'));
+    assert.ok(p.action.every((c) => ['A', 'B', 'D'].includes(c.color)));
   }
   assert.equal(s.greenPile.length, 40 - 15);
-  assert.equal(s.actionPile.length, 16 + 24 - 2 - 9);
+  assert.equal(s.actionPile.length, 16 + 24 + 10 - 2 - 9);
   assert.equal(countCards(s), TOTAL);
   assert.equal(s.winner, null);
 });
@@ -178,7 +180,7 @@ test('Monte de Ação vazio é reembaralhado a partir do descarte (regras §7)',
   const me = currentPlayer(s);
   const r = applyAction(s, { type: 'draw', playerId: me.id, pile: 'action' });
   assert.equal(r.ok, true);
-  assert.equal(r.state.actionPile.length, 28);
+  assert.equal(r.state.actionPile.length, 38);
   assert.equal(countCards(r.state), TOTAL);
 });
 

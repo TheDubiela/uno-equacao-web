@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, applyAction, currentPlayer, solution } from '../src/engine/game.js';
+import { createGame, applyAction, solution, countCards } from '../src/engine/game.js';
+import { playBotGame } from '../src/bots/self-play.js';
 import { chooseAction } from '../src/bots/bot.js';
 import { DIFFICULTIES } from '../src/bots/difficulty.js';
 import { createRng } from '../src/engine/rng.js';
@@ -75,20 +76,16 @@ test('bot fácil às vezes erra o descarte', () => {
   assert.ok(wrong > 50 && wrong < 150, `erros: ${wrong}`);
 });
 
-test('bots só escolhem jogadas válidas e 1.000 partidas terminam', () => {
-  for (let g = 0; g < 1000; g += 1) {
-    const level = Object.values(DIFFICULTIES)[g % 3];
-    const rng = createRng(g);
-    let s = createGame({ players: PLAYERS, seed: g });
-    let steps = 0;
-    while (!s.winner) {
-      const me = currentPlayer(s);
-      const r = applyAction(s, chooseAction(s, me.id, level, rng));
-      assert.equal(r.ok, true, r.reason);
-      s = r.state;
-      steps += 1;
-      assert.ok(steps < 5000, `partida ${g} não terminou`);
-    }
+test('bots só escolhem jogadas válidas e 1.000 partidas terminam com 90 cartas', () => {
+  for (let seed = 0; seed < 1000; seed += 1) {
+    const difficulty = Object.values(DIFFICULTIES)[seed % 3];
+    const { state } = playBotGame({
+      playerCount: 3 + (seed % 2),
+      difficulty,
+      seed,
+      onState: (st) => assert.equal(countCards(st), 90),
+    });
+    assert.ok(state.winner);
   }
 });
 

@@ -25,6 +25,17 @@ export function redDeck() {
   return RED_VALUES.map((value, i) => ({ id: `B-${pad(i)}`, color: 'B', value }));
 }
 
+/** Baralho D: cartas especiais. */
+export const SPECIAL_KINDS = ['invert', 'skip', 'reverse', 'draw2'];
+
+const PURPLE_COUNTS = { invert: 4, skip: 2, reverse: 2, draw2: 2 };
+
+export function purpleDeck() {
+  return SPECIAL_KINDS
+    .flatMap((kind) => Array.from({ length: PURPLE_COUNTS[kind] }, () => kind))
+    .map((kind, i) => ({ id: `D-${pad(i)}`, color: 'D', kind }));
+}
+
 /** Baralho C: soluções x (frações). */
 export function greenDeck() {
   const values = [

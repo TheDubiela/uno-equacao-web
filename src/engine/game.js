@@ -5,13 +5,23 @@
 // { ok, state, events } ou { ok: false, reason, state } para jogadas inválidas.
 // O motor não conhece interface, relógio nem rede: isso permite usar o mesmo
 // código no modo contra bots e, no futuro, num servidor online.
+//
+// Ações da vez:      resolve, swap, special, draw
+// Ações fora da vez: claim ("Equação!"), announce-last ("Última!"), denounce
 
-import { blueDeck, redDeck, greenDeck } from './decks.js';
+import { blueDeck, redDeck, greenDeck, purpleDeck } from './decks.js';
 import { fromDivision, equals } from './fraction.js';
 import { createRng, shuffle } from './rng.js';
 
 export const INITIAL_GREEN = 5;
 export const INITIAL_ACTION = 3;
+export const DRAW2_AMOUNT = 2;
+export const FORGOT_LAST_PENALTY = 2;
+
+const TURN_ACTIONS = new Set(['resolve', 'swap', 'special', 'draw']);
+const TERM_COLORS = { A: 'a', B: 'b' };
+
+// ---------------------------------------------------------------- criação
 
 export function createGame({ players, seed = Date.now() }) {
   if (!players || players.length < 2) throw new Error('são necessários pelo menos 2 jogadores');
@@ -19,16 +29,12 @@ export function createGame({ players, seed = Date.now() }) {
 
   const blue = shuffle(blueDeck(), rng);
   const red = shuffle(redDeck(), rng);
-  const table = { a: blue.pop(), b: red.pop() };
-  const actionPile = shuffle([...blue, ...red], rng);
+  const table = { a: blue.pop(), b: red.pop(), signs: { a: 1, b: 1 } };
+  const actionPile = shuffle([...blue, ...red, ...purpleDeck()], rng);
   const greenPile = shuffle(greenDeck(), rng);
 
   const seats = players.map((p) => ({
-    id: p.id,
-    name: p.name,
-    isBot: Boolean(p.isBot),
-    green: [],
-    action: [],
+    id: p.id, name: p.name, isBot: Boolean(p.isBot), green: [], action: [], calledLast: false,
   }));
   for (const seat of seats) {
     for (let i = 0; i < INITIAL_GREEN; i += 1) seat.green.push(greenPile.pop());
@@ -46,14 +52,26 @@ export function createGame({ players, seed = Date.now() }) {
     greenDiscard: [],
     actionPile,
     actionDiscard: [],
+    pendingDraw: 0,
+    claimWindow: null,
+    lastRisk: null,
     winner: null,
     turn: 1,
   };
 }
 
+// ---------------------------------------------------------------- consultas
+
+/** Valores efetivos de a e b na mesa, já com os sinais invertidos. */
+export function tableValues(state) {
+  const signs = state.table.signs ?? { a: 1, b: 1 };
+  return { a: state.table.a.value * signs.a, b: state.table.b.value * signs.b };
+}
+
 /** Solução da equação da mesa: ax + b = 0 → x = -b/a. */
 export function solution(state) {
-  return solutionFor(state.table.a.value, state.table.b.value);
+  const { a, b } = tableValues(state);
+  return solutionFor(a, b);
 }
 
 export function solutionFor(a, b) {
@@ -68,7 +86,12 @@ export function findPlayer(state, playerId) {
   return state.players.find((p) => p.id === playerId);
 }
 
-/** Total de cartas no jogo; deve ser sempre 80. */
+/** Jogador que joga depois do atual, no sentido atual. */
+export function nextPlayer(state) {
+  return state.players[stepIndex(state, 1)];
+}
+
+/** Total de cartas no jogo; deve ser sempre 90. */
 export function countCards(state) {
   return 2
     + state.greenPile.length + state.greenDiscard.length
@@ -76,27 +99,51 @@ export function countCards(state) {
     + state.players.reduce((sum, p) => sum + p.green.length + p.action.length, 0);
 }
 
-/** Pode comprar uma carta de ação (há cartas no monte ou no descarte)? */
 export function canDrawAction(state) {
   return state.actionPile.length + state.actionDiscard.length > 0;
 }
 
-const fail = (state, reason) => ({ ok: false, reason, state });
+/** O jogador pode interromper agora com "Equação!"? */
+export function canClaim(state, playerId) {
+  return claimRejection(state, playerId) === null;
+}
+
+// ---------------------------------------------------------------- validação
 
 function validate(state, action) {
   if (state.winner) return 'game-over';
+  if (!action) return 'unknown-action';
+  if (TURN_ACTIONS.has(action.type)) return validateTurnAction(state, action);
+  switch (action.type) {
+    case 'claim': return claimRejection(state, action.playerId)
+      ?? (hasCard(findPlayer(state, action.playerId).green, action.cardId) ? null : 'card-not-in-hand');
+    case 'announce-last': return validateAnnounce(state, action);
+    case 'denounce': return validateDenounce(state, action);
+    default: return 'unknown-action';
+  }
+}
+
+function validateTurnAction(state, action) {
   const player = currentPlayer(state);
-  if (!action || action.playerId !== player.id) return 'not-your-turn';
+  if (action.playerId !== player.id) return 'not-your-turn';
+  if (state.pendingDraw > 0 && !answersDraw2(player, action)) return 'must-answer-draw2';
   switch (action.type) {
     case 'resolve':
-      if (!player.green.some((c) => c.id === action.cardId)) return 'card-not-in-hand';
+      return hasCard(player.green, action.cardId) ? null : 'card-not-in-hand';
+    case 'swap': {
+      const card = player.action.find((c) => c.id === action.cardId);
+      if (!card) return 'card-not-in-hand';
+      if (!TERM_COLORS[card.color]) return 'not-a-term-card';
+      if (action.comboCardId != null && !hasCard(player.green, action.comboCardId)) return 'card-not-in-hand';
       return null;
-    case 'swap':
-      if (!player.action.some((c) => c.id === action.cardId)) return 'card-not-in-hand';
-      if (action.comboCardId != null && !player.green.some((c) => c.id === action.comboCardId)) {
-        return 'card-not-in-hand';
-      }
+    }
+    case 'special': {
+      const card = player.action.find((c) => c.id === action.cardId);
+      if (!card) return 'card-not-in-hand';
+      if (card.color !== 'D') return 'not-a-special-card';
+      if (card.kind === 'invert' && !['a', 'b'].includes(action.target)) return 'invalid-target';
       return null;
+    }
     case 'draw':
       if (action.pile === 'green') return null;
       if (action.pile === 'action') return canDrawAction(state) ? null : 'pile-empty';
@@ -106,48 +153,167 @@ function validate(state, action) {
   }
 }
 
+function answersDraw2(player, action) {
+  if (action.type === 'draw') return action.pile === 'green';
+  if (action.type !== 'special') return false;
+  return player.action.find((c) => c.id === action.cardId)?.kind === 'draw2';
+}
+
+function claimRejection(state, playerId) {
+  const window = state.claimWindow;
+  if (state.winner) return 'game-over';
+  if (!window) return 'no-claim-window';
+  if (!findPlayer(state, playerId)) return 'unknown-player';
+  if (window.changerId === playerId) return 'cannot-claim-own-change';
+  if (window.blocked.includes(playerId)) return 'already-tried';
+  return null;
+}
+
+function validateAnnounce(state, action) {
+  const player = findPlayer(state, action.playerId);
+  if (!player) return 'unknown-player';
+  if (player.green.length !== 1 || player.calledLast) return 'not-on-last-card';
+  return null;
+}
+
+function validateDenounce(state, action) {
+  if (!findPlayer(state, action.playerId)) return 'unknown-player';
+  if (!state.lastRisk || state.lastRisk !== action.targetId || action.playerId === action.targetId) {
+    return 'nothing-to-denounce';
+  }
+  return null;
+}
+
+const hasCard = (hand, cardId) => hand.some((c) => c.id === cardId);
+
+// ---------------------------------------------------------------- aplicação
+
 export function applyAction(state, action) {
   const reason = validate(state, action);
-  if (reason) return fail(state, reason);
+  if (reason) return { ok: false, reason, state };
 
   const s = structuredClone(state);
-  const rng = createRng(s.rng);
-  const player = currentPlayer(s);
-  const events = [];
+  const ctx = { s, rng: createRng(s.rng), events: [] };
+  const handler = HANDLERS[action.type];
+  handler(ctx, action);
+  s.rng = ctx.rng.state;
+  return { ok: true, state: s, events: ctx.events };
+}
 
-  switch (action.type) {
-    case 'resolve':
-      discardGreen(s, player, action.cardId, rng, events);
-      break;
-    case 'swap': {
-      const card = takeFrom(player.action, action.cardId);
-      const slot = card.color === 'A' ? 'a' : 'b';
-      const old = s.table[slot];
-      s.table[slot] = card;
-      s.actionDiscard.push(old);
-      events.push({ type: 'swapped', playerId: player.id, card, replaced: old, solution: solution(s) });
-      if (action.comboCardId != null) discardGreen(s, player, action.comboCardId, rng, events);
-      break;
-    }
-    case 'draw': {
-      const card = action.pile === 'green' ? drawGreen(s, rng) : drawAction(s, rng);
-      if (card) (card.color === 'C' ? player.green : player.action).push(card);
-      events.push({ type: 'drew', playerId: player.id, pile: action.pile, received: Boolean(card) });
-      break;
-    }
-    default:
-      break;
-  }
+const HANDLERS = {
+  resolve: (ctx, action) => turn(ctx, action, (player) => {
+    discardGreen(ctx, player, action.cardId, 'resolved');
+    advance(ctx.s, 1);
+  }),
+  swap: (ctx, action) => turn(ctx, action, (player) => {
+    const card = takeFrom(player.action, action.cardId);
+    const slot = TERM_COLORS[card.color];
+    const replaced = ctx.s.table[slot];
+    const changed = replaced.value * ctx.s.table.signs[slot] !== card.value;
+    ctx.s.table[slot] = card;
+    ctx.s.table.signs[slot] = 1;
+    ctx.s.actionDiscard.push(replaced);
+    ctx.events.push({ type: 'swapped', playerId: player.id, card, replaced, solution: solution(ctx.s) });
+    if (action.comboCardId != null) discardGreen(ctx, player, action.comboCardId, 'resolved');
+    if (changed) openClaimWindow(ctx.s, player.id);
+    advance(ctx.s, 1);
+  }),
+  special: (ctx, action) => turn(ctx, action, (player) => {
+    const card = takeFrom(player.action, action.cardId);
+    ctx.s.actionDiscard.push(card);
+    ctx.events.push({ type: 'special', playerId: player.id, kind: card.kind, target: action.target });
+    SPECIAL_EFFECTS[card.kind](ctx, player, action);
+  }),
+  draw: (ctx, action) => turn(ctx, action, (player) => {
+    if (action.pile === 'green') drawGreenCards(ctx, player, Math.max(1, ctx.s.pendingDraw));
+    else drawActionCard(ctx, player);
+    ctx.s.pendingDraw = 0;
+    advance(ctx.s, 1);
+  }),
+  claim: (ctx, action) => {
+    const player = findPlayer(ctx.s, action.playerId);
+    const correct = discardGreen(ctx, player, action.cardId, 'claimed');
+    if (correct) ctx.s.claimWindow = null;
+    else ctx.s.claimWindow.blocked.push(player.id);
+    afterGreenChange(ctx, player, action.callLast);
+  },
+  'announce-last': (ctx, action) => {
+    const player = findPlayer(ctx.s, action.playerId);
+    player.calledLast = true;
+    if (ctx.s.lastRisk === player.id) ctx.s.lastRisk = null;
+    ctx.events.push({ type: 'announced-last', playerId: player.id });
+  },
+  denounce: (ctx, action) => {
+    const target = findPlayer(ctx.s, action.targetId);
+    ctx.s.lastRisk = null;
+    drawGreenCards(ctx, target, FORGOT_LAST_PENALTY, false);
+    ctx.events.push({ type: 'denounced', playerId: action.playerId, targetId: target.id, amount: FORGOT_LAST_PENALTY });
+    afterGreenChange(ctx, target, false);
+  },
+};
 
-  if (player.green.length === 0) {
+const SPECIAL_EFFECTS = {
+  invert: (ctx, player, action) => {
+    ctx.s.table.signs[action.target] *= -1;
+    ctx.events.push({ type: 'inverted', playerId: player.id, target: action.target, solution: solution(ctx.s) });
+    openClaimWindow(ctx.s, player.id);
+    advance(ctx.s, 1);
+  },
+  skip: (ctx) => advance(ctx.s, 2),
+  reverse: (ctx) => {
+    ctx.s.direction *= -1;
+    advance(ctx.s, 1);
+  },
+  draw2: (ctx) => {
+    ctx.s.pendingDraw += DRAW2_AMOUNT;
+    advance(ctx.s, 1);
+  },
+};
+
+/**
+ * Estrutura comum das jogadas da vez: a jogada fecha as janelas de
+ * interrupção e de denúncia abertas pela jogada anterior (regras §5 e §6).
+ */
+function turn(ctx, action, play) {
+  const player = currentPlayer(ctx.s);
+  ctx.s.claimWindow = null;
+  ctx.s.lastRisk = null;
+  play(player);
+  afterGreenChange(ctx, player, action.callLast);
+  if (!ctx.s.winner) ctx.s.turn += 1;
+}
+
+function advance(s, steps) {
+  s.current = stepIndex(s, steps);
+}
+
+function stepIndex(s, steps) {
+  const n = s.players.length;
+  return (((s.current + s.direction * steps) % n) + n) % n;
+}
+
+function openClaimWindow(s, changerId) {
+  s.claimWindow = { changerId, blocked: [] };
+}
+
+/** Vitória e "Última!" sempre que a quantidade de verdes de alguém muda. */
+function afterGreenChange(ctx, player, callLast) {
+  const { s, events } = ctx;
+  if (player.green.length === 0 && !s.winner) {
     s.winner = player.id;
     events.push({ type: 'win', playerId: player.id });
-  } else {
-    s.current = (s.current + s.direction + s.players.length) % s.players.length;
-    s.turn += 1;
+    return;
   }
-  s.rng = rng.state;
-  return { ok: true, state: s, events };
+  if (player.green.length !== 1) {
+    player.calledLast = false;
+    if (s.lastRisk === player.id) s.lastRisk = null;
+    return;
+  }
+  if (callLast && !player.calledLast) {
+    player.calledLast = true;
+    events.push({ type: 'announced-last', playerId: player.id });
+  }
+  if (!player.calledLast) s.lastRisk = player.id;
 }
 
 function takeFrom(hand, cardId) {
@@ -155,33 +321,46 @@ function takeFrom(hand, cardId) {
   return hand.splice(i, 1)[0];
 }
 
-function discardGreen(s, player, cardId, rng, events) {
+/** Descarta (se certo) ou aplica a punição (se errado). Devolve se acertou. */
+function discardGreen(ctx, player, cardId, eventType) {
   const card = player.green.find((c) => c.id === cardId);
-  const expected = solution(s);
+  const expected = solution(ctx.s);
   const correct = equals(card.value, expected);
-  events.push({ type: 'resolved', playerId: player.id, card, correct, expected });
+  ctx.events.push({ type: eventType, playerId: player.id, card, correct, expected });
   if (correct) {
-    s.greenDiscard.push(takeFrom(player.green, cardId));
+    ctx.s.greenDiscard.push(takeFrom(player.green, cardId));
   } else {
     // regras §6: a carta volta para a mão e o jogador compra 1 verde
-    const penalty = drawGreen(s, rng);
-    if (penalty) player.green.push(penalty);
-    events.push({ type: 'penalty', playerId: player.id, amount: penalty ? 1 : 0 });
+    const received = drawGreenCards(ctx, player, 1, false);
+    ctx.events.push({ type: 'penalty', playerId: player.id, amount: received });
   }
+  return correct;
 }
 
-function drawGreen(s, rng) {
-  if (s.greenPile.length === 0 && s.greenDiscard.length > 0) {
-    s.greenPile = shuffle(s.greenDiscard, rng);
-    s.greenDiscard = [];
+function drawGreenCards(ctx, player, amount, announce = true) {
+  let received = 0;
+  for (let i = 0; i < amount; i += 1) {
+    const card = takeTop(ctx, 'greenPile', 'greenDiscard');
+    if (!card) break;
+    player.green.push(card);
+    received += 1;
   }
-  return s.greenPile.pop() ?? null;
+  if (announce) ctx.events.push({ type: 'drew', playerId: player.id, pile: 'green', amount: received });
+  return received;
 }
 
-function drawAction(s, rng) {
-  if (s.actionPile.length === 0 && s.actionDiscard.length > 0) {
-    s.actionPile = shuffle(s.actionDiscard, rng);
-    s.actionDiscard = [];
+function drawActionCard(ctx, player) {
+  const card = takeTop(ctx, 'actionPile', 'actionDiscard');
+  if (card) player.action.push(card);
+  ctx.events.push({ type: 'drew', playerId: player.id, pile: 'action', amount: card ? 1 : 0 });
+}
+
+/** Tira a carta do topo do monte; se vazio, reembaralha o descarte (regras §7). */
+function takeTop(ctx, pileKey, discardKey) {
+  const { s, rng } = ctx;
+  if (s[pileKey].length === 0 && s[discardKey].length > 0) {
+    s[pileKey] = shuffle(s[discardKey], rng);
+    s[discardKey] = [];
   }
-  return s.actionPile.pop() ?? null;
+  return s[pileKey].pop() ?? null;
 }
