@@ -41,9 +41,9 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
-| 1 | Partida básica | O aluno joga uma partida inteira contra bots usando Resolver, Trocar e Comprar, e vence ou perde | in-progress | `.claude/plans/marco-1-partida-basica.plan.md` |
-| 2 | Regras completas | Cartas especiais, interrupção "Equação!", "Última!" e punições funcionam como no manual | in-progress | `.claude/plans/marco-2-regras-completas.plan.md` |
-| 3 | Visual e materiais | As cartas do jogo usam a mesma arte das cartas físicas, e o menu tem "Regras" (leitura no jogo) e "Baixar cartas" (PDFs para imprimir) | pending | — |
+| 1 | Partida básica | O aluno joga uma partida inteira contra bots usando Resolver, Trocar e Comprar, e vence ou perde | complete | `.claude/plans/marco-1-partida-basica.plan.md` |
+| 2 | Regras completas | Cartas especiais, interrupção "Equação!", "Última!" e punições funcionam como no manual | complete | `.claude/plans/marco-2-regras-completas.plan.md` |
+| 3 | Visual e materiais | As cartas do jogo usam a mesma arte das cartas físicas, e o menu tem "Regras" (leitura no jogo) e "Baixar cartas" (PDFs para imprimir) | in-progress | `.claude/plans/marco-3-visual-e-materiais.plan.md` |
 | 4 | Aprendizado | Ao errar, o aluno vê a resolução passo a passo; ao fim, vê suas estatísticas da partida | pending | — |
 | 5 | Publicação | O jogo está no ar num link público, jogável no celular | pending | — |
 | 6 | Online (futuro) | Amigos jogam juntos, cada um no seu aparelho | pending | — |
