@@ -233,7 +233,7 @@ function renderTermCard(card, inverted) {
 
 function renderPile(color, count, label) {
   return `
-    <span class="pile" title="${label}: ${count}" aria-label="${label}: ${count}">
+    <span class="pile pile--${color}" title="${label}: ${count}" aria-label="${label}: ${count}">
       <img class="pile__back" src="${backImage(color)}" alt="">
       <span class="pile__count">${count}</span>
     </span>`;

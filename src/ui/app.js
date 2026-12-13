@@ -7,6 +7,7 @@ import { DIFFICULTIES, pickDelay, reactionWindowMs } from '../bots/difficulty.js
 import { renderGame, renderCountdown } from './render.js';
 import { describeEvent } from './format.js';
 import { setupDialogs } from './dialogs.js';
+import { setupCardStyle } from './card-style.js';
 
 const HUMAN = { id: 'voce', name: 'Você', isBot: false };
 const BOT_NAMES = ['Bot Ana', 'Bot Beto', 'Bot Caio'];
@@ -31,6 +32,7 @@ const session = {
 };
 
 const dialogs = setupDialogs({ onFirstOpen: pause, onAllClosed: resume });
+setupCardStyle();
 
 // ---------------------------------------------------------------- ciclo da partida
 

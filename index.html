@@ -24,6 +24,11 @@
           <label><input type="radio" name="difficulty" value="medio"> Médio</label>
           <label><input type="radio" name="difficulty" value="dificil"> Difícil</label>
         </fieldset>
+        <fieldset class="setup__style">
+          <legend>Visual das cartas</legend>
+          <label><input type="radio" name="card-style" value="art" checked> Arte das cartas</label>
+          <label><input type="radio" name="card-style" value="simple"> Desenho simples</label>
+        </fieldset>
         <label class="setup__option"><input type="checkbox" name="time-limit"> Limite de 10 segundos por jogada</label>
         <button type="submit" class="button button--primary">Começar partida</button>
       </form>
@@ -40,6 +45,7 @@
     <div class="dialog__stack">
       <button class="button" data-open="rules">📖 Regras</button>
       <button class="button" data-open="downloads">⬇️ Baixar cartas</button>
+      <label class="dialog__option"><input type="checkbox" id="simple-cards"> Desenho simples das cartas</label>
       <button class="button button--danger" data-action="quit">Sair da partida</button>
       <button class="button button--primary" data-close>Voltar ao jogo</button>
     </div>

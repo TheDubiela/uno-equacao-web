@@ -34,6 +34,8 @@ main { max-width: 760px; margin: 0 auto; padding: 16px; }
 }
 .setup__form legend { font-weight: 600; padding: 0 4px; }
 .setup__form label { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.setup__style { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.dialog__option { display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
 .setup__links { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---------- Botões ---------- */
@@ -119,8 +121,14 @@ button.card:disabled { opacity: 0.85; filter: saturate(0.55); cursor: default; }
 .card--table { width: 78px; height: 110px; overflow: visible; }
 
 /* Arte das cartas físicas; o texto só aparece se a imagem não carregar */
-.card--art { background: none; border: none; }
-.card--art > span:not(.card__badge) { display: none; }
+body:not(.cards-simple) .card--art { background: none; border: none; }
+body:not(.cards-simple) .card--art > span:not(.card__badge) { display: none; }
+
+/* Desenho simples (opção do jogador): sem imagens, cartas com cor e texto */
+.cards-simple .card__art, .cards-simple .pile__back { display: none; }
+.cards-simple .pile { border-radius: 4px; box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.25); }
+.cards-simple .pile--C { background: var(--green-light); }
+.cards-simple .pile--A { background: linear-gradient(135deg, var(--blue-light) 50%, var(--red-light) 50%); }
 .card__art { width: 100%; height: 100%; display: block; border-radius: 8px; pointer-events: none; user-select: none; }
 .card__badge {
   position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%;

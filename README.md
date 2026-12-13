@@ -47,6 +47,8 @@ O motor de regras não conhece a interface nem o relógio: toda jogada é uma a�
 
 ### Imagens das cartas
 
+O jogador escolhe o visual na tela inicial ou no Menu da partida: **Arte das cartas** (padrão) ou **Desenho simples** (cor e texto). A escolha fica salva no aparelho.
+
 As imagens em `assets/cards/` são recortadas dos PDFs de `material/`. Se os PDFs mudarem, gere de novo (precisa de Python com Pillow e do `pdftoppm`):
 
 ```bash
