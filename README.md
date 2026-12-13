@@ -4,7 +4,7 @@ Versão web do **Uno-Equação**, um jogo de cartas inspirado no Uno para treina
 
 Nesta versão, o aluno joga sozinho contra 2 ou 3 bots, direto no navegador.
 
-> 🚧 Marco 1 (partida básica) implementado: Resolver, Trocar com combo e Comprar. Cartas especiais, "Equação!" e "Última!" chegam no marco 2.
+> 🚧 Marcos 1 e 2 implementados: todas as regras do manual, incluindo cartas roxas, "Equação!" e "Última!". O visual com a arte das cartas físicas chega no marco 3.
 
 ## Como jogar
 
@@ -12,9 +12,14 @@ Nesta versão, o aluno joga sozinho contra 2 ou 3 bots, direto no navegador.
 2. Na sua vez, faça uma jogada:
    - **Resolver:** toque na carta verde com a solução da equação da mesa.
    - **Trocar:** toque numa carta azul (a) ou vermelha (b) para trocar a da mesa. Se tiver a solução da nova equação, toque nela para descartar junto (combo).
+   - **Especial:** jogue uma carta roxa — Inverte Sinal, Pula, Inverte o Sentido ou Compra 2.
    - **Comprar:** compre uma carta verde ou de ação.
-3. Errou o descarte? A carta volta e você compra 1 verde.
-4. Vence quem ficar sem cartas verdes primeiro.
+3. **"Equação!":** quando a equação mudar, se tiver a solução, toque nela mesmo fora da sua vez.
+4. **"Última!":** ficou com 1 carta verde? Toque em "Última!" antes que alguém perceba, ou compre 2.
+5. Errou o descarte? A carta volta e você compra 1 verde.
+6. Vence quem ficar sem cartas verdes primeiro.
+
+Na tela inicial dá para ligar um limite de 10 segundos por jogada.
 
 ## Rodar localmente
 
@@ -43,6 +48,7 @@ O motor de regras não conhece a interface nem o relógio: toda jogada é uma a�
 - [Requisitos (PRD)](.claude/prds/uno-equacao-web.prd.md) — problema, público, escopo e marcos.
 - [Regras do jogo](docs/regras.md) — especificação funcional das regras.
 - [Plano do marco 1](.claude/plans/marco-1-partida-basica.plan.md)
+- [Plano do marco 2](.claude/plans/marco-2-regras-completas.plan.md)
 - [Cartas para imprimir (PDF, frente e verso)](material/)
 
 ## Créditos

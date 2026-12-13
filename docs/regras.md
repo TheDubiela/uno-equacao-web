@@ -23,7 +23,7 @@ Toda combinação de uma carta azul com uma vermelha tem solução x = −b/a pr
 | Inverte Sinal | 4 | Troca o sinal do a **ou** do b da mesa (o jogador escolhe). A solução vira −x. |
 | Pula | 2 | O próximo jogador perde a vez. |
 | Inverte o Sentido | 2 | A ordem dos turnos muda de direção. |
-| Compra 2 | 2 | O próximo jogador compra 2 cartas verdes, a não ser que responda com outro Compra 2; nesse caso o seguinte compra 4 (acumula). |
+| Compra 2 | 2 | O próximo jogador compra 2 cartas verdes, a não ser que responda com outro Compra 2; nesse caso o seguinte compra 4 (acumula). **[web]** Quem compra as cartas acumuladas perde a vez. Enquanto há Compra 2 pendente, as únicas jogadas válidas são responder com outro Compra 2 ou comprar. |
 
 ## 2. Preparação
 
@@ -54,12 +54,14 @@ Sempre que a equação da mesa mudar (por Trocar ou Inverte Sinal), qualquer out
 
 - **[web]** Abre-se uma janela de reação após cada mudança de equação. Cada bot que tem a solução interrompe depois do seu tempo de reação, que depende da dificuldade (seção 9). Se o aluno tiver a solução, ele pode interromper antes do bot mais rápido.
 - **[web]** Se mais de um jogador puder interromper, vale quem reagir primeiro.
+- **[web]** Quem mudou a equação não pode interromper a própria jogada. Quem erra a interrupção recebe a punição normal (§6) e não pode tentar de novo na mesma janela.
+- **[web]** A janela fecha na próxima jogada da vez. Para o aluno ter chance de reagir, a vez do próximo bot espera o maior tempo de reação da dificuldade.
 
 ## 6. Validação e punições
 
 - Descarte errado: a carta volta para a mão e o jogador compra 1 carta verde de punição.
 - **[web]** O jogo valida automaticamente; ao errar, mostra a resolução passo a passo (ex.: 2x − 8 = 0 → 2x = 8 → x = 4).
-- Ao ficar com 1 carta verde, o jogador deve anunciar "Última!". Se esquecer e for pego antes da próxima jogada, compra 2 cartas verdes. **[web]** Botão "Última!" para o aluno; bots anunciam sozinhos, com chance de esquecer que depende da dificuldade (seção 9). O aluno pode denunciar um bot que esqueceu, e um bot pode denunciar o aluno.
+- Ao ficar com 1 carta verde, o jogador deve anunciar "Última!". Se esquecer e for pego antes da próxima jogada, compra 2 cartas verdes. **[web]** Botão "Última!" para o aluno; bots anunciam sozinhos, com chance de esquecer que depende da dificuldade (seção 9). O aluno pode denunciar um bot que esqueceu, e um bot pode denunciar o aluno. O anúncio pode ser feito junto com a jogada que deixa o jogador com 1 carta ou logo depois dela, enquanto ninguém o denunciou; a denúncia só vale até a próxima jogada da vez.
 
 ## 7. Montes vazios
 

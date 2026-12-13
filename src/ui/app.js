@@ -1,13 +1,16 @@
 // Liga o motor, os bots e a tela. É a única parte que conhece o DOM e o relógio.
 
-import { createGame, applyAction, currentPlayer } from '../engine/game.js';
+import { createGame, applyAction, currentPlayer, findPlayer } from '../engine/game.js';
 import { chooseAction } from '../bots/bot.js';
-import { DIFFICULTIES, pickDelay } from '../bots/difficulty.js';
-import { renderGame } from './render.js';
+import { chooseClaim, chooseDenounce } from '../bots/reactions.js';
+import { DIFFICULTIES, pickDelay, reactionWindowMs } from '../bots/difficulty.js';
+import { renderGame, renderCountdown } from './render.js';
 import { describeEvent } from './format.js';
 
 const HUMAN = { id: 'voce', name: 'Você', isBot: false };
 const BOT_NAMES = ['Bot Ana', 'Bot Beto', 'Bot Caio'];
+const TURN_LIMIT_MS = 10_000;
+const COUNTDOWN_TICK_MS = 250;
 const browserRandom = { next: Math.random };
 
 const setupScreen = document.getElementById('setup');
@@ -16,17 +19,23 @@ const gameScreen = document.getElementById('game');
 const session = {
   state: null,
   difficulty: null,
-  selectedSwapId: null,
+  timeLimit: false,
+  selection: null,
   log: [],
-  botTimer: null,
+  timers: [],
+  countdown: null,
+  deadline: null,
 };
 
-function startGame(botCount, difficultyId) {
-  clearTimeout(session.botTimer);
+// ---------------------------------------------------------------- ciclo da partida
+
+function startGame({ botCount, difficultyId, timeLimit }) {
   const bots = BOT_NAMES.slice(0, botCount).map((name, i) => ({ id: `bot${i + 1}`, name, isBot: true }));
   session.state = createGame({ players: [HUMAN, ...bots], seed: Date.now() });
   session.difficulty = DIFFICULTIES[difficultyId];
-  session.selectedSwapId = null;
+  session.timeLimit = timeLimit;
+  session.selection = null;
+  session.deadline = null;
   session.log = [`Partida começou. ${currentPlayer(session.state).name} começa.`];
   setupScreen.hidden = true;
   gameScreen.hidden = false;
@@ -34,16 +43,20 @@ function startGame(botCount, difficultyId) {
 }
 
 function showSetup() {
-  clearTimeout(session.botTimer);
+  clearTimers();
   gameScreen.hidden = true;
   setupScreen.hidden = false;
 }
 
+/** Aplica uma ação; ações atrasadas que já não valem são ignoradas. */
 function dispatch(action) {
+  if (!action) return;
   const result = applyAction(session.state, action);
   if (!result.ok) return;
+  const previousTurn = session.state.turn;
   session.state = result.state;
-  session.selectedSwapId = null;
+  session.selection = null;
+  if (session.state.turn !== previousTurn) session.deadline = null;
   session.log.push(...result.events.map((event) => describeEvent(event, playerNames())).filter(Boolean));
   update();
 }
@@ -53,50 +66,124 @@ function update() {
     state: session.state,
     humanId: HUMAN.id,
     difficultyLabel: session.difficulty.label,
-    selectedSwapId: session.selectedSwapId,
+    selection: session.selection,
     log: session.log,
+    timeLimit: session.timeLimit,
   });
-  scheduleBotTurn();
+  scheduleTimers();
+}
+
+// ---------------------------------------------------------------- tempo
+
+function clearTimers() {
+  session.timers.forEach(clearTimeout);
+  session.timers = [];
+  clearInterval(session.countdown);
+  session.countdown = null;
+}
+
+function later(ms, fn) {
+  session.timers.push(setTimeout(fn, ms));
+}
+
+function scheduleTimers() {
+  clearTimers();
+  if (session.state.winner) return;
+  scheduleBotReactions();
+  if (currentPlayer(session.state).isBot) scheduleBotTurn();
+  else if (session.timeLimit) scheduleTurnLimit();
 }
 
 function scheduleBotTurn() {
-  clearTimeout(session.botTimer);
   const { state, difficulty } = session;
-  if (state.winner || !currentPlayer(state).isBot) return;
-  session.botTimer = setTimeout(() => {
-    dispatch(chooseAction(state, currentPlayer(state).id, difficulty, browserRandom));
-  }, pickDelay(difficulty.thinkMs));
+  const waitForReactions = state.claimWindow || state.lastRisk ? reactionWindowMs(difficulty) : 0;
+  later(pickDelay(difficulty.thinkMs) + waitForReactions, () => {
+    dispatch(chooseAction(session.state, currentPlayer(session.state).id, difficulty, browserRandom));
+  });
+}
+
+function scheduleBotReactions() {
+  const { state, difficulty } = session;
+  for (const bot of state.players.filter((p) => p.isBot)) {
+    const reacts = chooseClaim(state, bot.id, difficulty, browserRandom) || chooseDenounce(state, bot.id);
+    if (!reacts) continue;
+    later(pickDelay(difficulty.reactionMs), () => {
+      dispatch(chooseClaim(session.state, bot.id, difficulty, browserRandom) ?? chooseDenounce(session.state, bot.id));
+    });
+  }
+}
+
+function scheduleTurnLimit() {
+  session.deadline ??= Date.now() + TURN_LIMIT_MS;
+  const tick = () => {
+    const left = session.deadline - Date.now();
+    if (left <= 0) {
+      dispatch({ type: 'draw', playerId: HUMAN.id, pile: 'green' });
+      return;
+    }
+    renderCountdown(gameScreen, Math.ceil(left / 1000));
+  };
+  tick();
+  session.countdown = setInterval(tick, COUNTDOWN_TICK_MS);
 }
 
 function playerNames() {
   return Object.fromEntries(session.state.players.map((p) => [p.id, p.name]));
 }
 
+// ---------------------------------------------------------------- ações do aluno
+
+function playGreen(cardId) {
+  const { selection, state } = session;
+  if (selection?.kind === 'swap') {
+    dispatch({ type: 'swap', playerId: HUMAN.id, cardId: selection.cardId, comboCardId: cardId });
+  } else if (currentPlayer(state).id === HUMAN.id) {
+    dispatch({ type: 'resolve', playerId: HUMAN.id, cardId });
+  } else {
+    dispatch({ type: 'claim', playerId: HUMAN.id, cardId });
+  }
+}
+
+function selectActionCard(cardId) {
+  const card = findPlayer(session.state, HUMAN.id).action.find((c) => c.id === cardId);
+  if (card.color === 'D' && card.kind !== 'invert') {
+    dispatch({ type: 'special', playerId: HUMAN.id, cardId });
+    return;
+  }
+  const kind = card.color === 'D' ? 'invert' : 'swap';
+  session.selection = session.selection?.cardId === cardId ? null : { kind, cardId };
+  update();
+}
+
 const HANDLERS = {
-  'play-green': (cardId) => (session.selectedSwapId
-    ? dispatch({ type: 'swap', playerId: HUMAN.id, cardId: session.selectedSwapId, comboCardId: cardId })
-    : dispatch({ type: 'resolve', playerId: HUMAN.id, cardId })),
-  'select-swap': (cardId) => {
-    session.selectedSwapId = session.selectedSwapId === cardId ? null : cardId;
+  'play-green': (button) => playGreen(button.dataset.card),
+  'select-action': (button) => selectActionCard(button.dataset.card),
+  'swap-confirm': () => dispatch({ type: 'swap', playerId: HUMAN.id, cardId: session.selection.cardId }),
+  invert: (button) => dispatch({
+    type: 'special', playerId: HUMAN.id, cardId: session.selection.cardId, target: button.dataset.target,
+  }),
+  'cancel-selection': () => {
+    session.selection = null;
     update();
   },
-  'swap-confirm': () => dispatch({ type: 'swap', playerId: HUMAN.id, cardId: session.selectedSwapId }),
-  'swap-cancel': () => {
-    session.selectedSwapId = null;
-    update();
-  },
-  draw: (_cardId, button) => dispatch({ type: 'draw', playerId: HUMAN.id, pile: button.dataset.pile }),
+  draw: (button) => dispatch({ type: 'draw', playerId: HUMAN.id, pile: button.dataset.pile }),
+  'announce-last': () => dispatch({ type: 'announce-last', playerId: HUMAN.id }),
+  denounce: (button) => dispatch({ type: 'denounce', playerId: HUMAN.id, targetId: button.dataset.target }),
   'new-game': showSetup,
 };
 
 gameScreen.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
-  HANDLERS[button.dataset.action]?.(button.dataset.card, button);
+  HANDLERS[button.dataset.action]?.(button);
 });
 
 document.getElementById('setup-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const form = new FormData(event.target);
-  startGame(Number(form.get('bots')), form.get('difficulty'));
+  startGame({
+    botCount: Number(form.get('bots')),
+    difficultyId: form.get('difficulty'),
+    timeLimit: form.get('time-limit') === 'on',
+  });
 });

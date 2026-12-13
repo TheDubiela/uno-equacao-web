@@ -24,6 +24,7 @@
           <label><input type="radio" name="difficulty" value="medio"> Médio</label>
           <label><input type="radio" name="difficulty" value="dificil"> Difícil</label>
         </fieldset>
+        <label class="setup__option"><input type="checkbox" name="time-limit"> Limite de 10 segundos por jogada</label>
         <button type="submit" class="button button--primary">Começar partida</button>
       </form>
       <details class="setup__rules">
@@ -32,6 +33,9 @@
           <li><strong>Resolver:</strong> toque na carta verde que resolve a equação da mesa.</li>
           <li><strong>Trocar:</strong> toque numa carta azul (a) ou vermelha (b) para trocar a da mesa. Se você tiver a solução da nova equação, toque nela para descartar junto (combo).</li>
           <li><strong>Comprar:</strong> sem jogada boa, compre uma carta verde ou de ação.</li>
+          <li><strong>Cartas roxas:</strong> Inverte Sinal (troca o sinal do a ou do b), Pula, Inverte o Sentido e Compra 2.</li>
+          <li><strong>"Equação!":</strong> quando a equação mudar, se você tiver a solução, toque nela mesmo fora da sua vez.</li>
+          <li><strong>"Última!":</strong> ficou com 1 carta verde? Toque em "Última!" antes que alguém perceba, ou compre 2.</li>
           <li>Errou o descarte? A carta volta e você compra 1 verde.</li>
         </ul>
       </details>
