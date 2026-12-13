@@ -19,6 +19,8 @@
 }
 
 * { box-sizing: border-box; }
+/* [hidden] precisa vencer regras de display como .game { display: grid } */
+[hidden] { display: none !important; }
 body { margin: 0; }
 main { max-width: 760px; margin: 0 auto; padding: 16px; }
 

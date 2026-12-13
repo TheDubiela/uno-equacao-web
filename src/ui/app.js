@@ -45,6 +45,7 @@ function startGame({ botCount, difficultyId, timeLimit }) {
 function showSetup() {
   clearTimers();
   gameScreen.hidden = true;
+  gameScreen.replaceChildren();
   setupScreen.hidden = false;
 }
 
