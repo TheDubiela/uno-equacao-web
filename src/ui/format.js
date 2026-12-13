@@ -1,22 +1,20 @@
 // Textos e formatação exibidos ao aluno. Funções puras, sem DOM, testáveis no Node.
 
 import { toFractionString } from '../engine/fraction.js';
+import { formatSigned } from '../learning/notation.js';
 
-const MINUS = '−';
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
 
-export function formatSigned(value) {
-  return value < 0 ? `${MINUS}${Math.abs(value)}` : `+${value}`;
+/** 0,75 → '75%'; sem dado → '—'. */
+export function formatPercent(ratio) {
+  return ratio == null ? '—' : `${Math.round(ratio * 100)}%`;
 }
 
-function formatCoefficient(a) {
-  if (a === 1) return 'x';
-  if (a === -1) return `${MINUS}x`;
-  return `${a < 0 ? MINUS : ''}${Math.abs(a)}x`;
-}
-
-export function formatEquation(a, b) {
-  const sign = b < 0 ? MINUS : '+';
-  return `${formatCoefficient(a)} ${sign} ${Math.abs(b)} = 0`;
+/** Duração de uma partida em minutos, arredondada. */
+export function formatDuration(ms) {
+  const minutes = Math.round(ms / 60_000);
+  return minutes < 1 ? '< 1 min' : `${minutes} min`;
 }
 
 const TERM_NAME = { A: 'a', B: 'b' };

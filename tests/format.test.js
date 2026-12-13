@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatEquation, formatSigned, describeEvent } from '../src/ui/format.js';
+import {
+  describeEvent, formatPercent, formatDuration,
+} from '../src/ui/format.js';
+import { formatEquation, formatSigned } from '../src/learning/notation.js';
 import { frac } from '../src/engine/fraction.js';
 
 test('formata a equação como no manual', () => {
@@ -58,4 +61,11 @@ test('descreve os eventos do marco 2', () => {
   );
   assert.equal(describeEvent({ type: 'drew', playerId: 'p1', pile: 'green', amount: 4 }, n), 'Bot 1 comprou 4 cartas verdes.');
   assert.equal(describeEvent({ type: 'drew', playerId: 'p1', pile: 'green', amount: 1 }, n), 'Bot 1 comprou uma carta verde.');
+});
+
+test('porcentagem e duração', () => {
+  assert.equal(formatPercent(0.754), '75%');
+  assert.equal(formatPercent(null), '—');
+  assert.equal(formatDuration(20_000), '< 1 min');
+  assert.equal(formatDuration(17.6 * 60_000), '18 min');
 });

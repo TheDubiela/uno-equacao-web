@@ -7,7 +7,10 @@ import { DIFFICULTIES, pickDelay, reactionWindowMs } from '../bots/difficulty.js
 import { renderGame, renderCountdown } from './render.js';
 import { describeEvent } from './format.js';
 import { setupDialogs } from './dialogs.js';
-import { setupCardStyle } from './card-style.js';
+import { setupPreferences } from './preferences.js';
+import { matchStats, placement, progressSummary } from '../learning/stats.js';
+import { loadHistory, addToHistory, clearHistory } from './history.js';
+import { mistakeHtml, matchStatsHtml, progressHtml } from './learning-view.js';
 
 const HUMAN = { id: 'voce', name: 'Você', isBot: false };
 const BOT_NAMES = ['Bot Ana', 'Bot Beto', 'Bot Caio'];
@@ -29,10 +32,20 @@ const session = {
   deadline: null,
   paused: false,
   remainingOnPause: null,
+  events: [],
+  startedAt: null,
+  endedAt: null,
 };
 
-const dialogs = setupDialogs({ onFirstOpen: pause, onAllClosed: resume });
-setupCardStyle();
+const preferences = setupPreferences();
+const DIALOG_CONTENT = {
+  progress: () => renderProgress(),
+};
+const dialogs = setupDialogs({
+  onFirstOpen: pause,
+  onAllClosed: resume,
+  onOpen: (id) => DIALOG_CONTENT[id]?.(),
+});
 
 // ---------------------------------------------------------------- ciclo da partida
 
@@ -43,6 +56,9 @@ function startGame({ botCount, difficultyId, timeLimit }) {
   session.timeLimit = timeLimit;
   session.selection = null;
   session.deadline = null;
+  session.events = [];
+  session.startedAt = Date.now();
+  session.endedAt = null;
   session.log = [`Partida começou. ${currentPlayer(session.state).name} começa.`];
   setupScreen.hidden = true;
   gameScreen.hidden = false;
@@ -84,8 +100,69 @@ function dispatch(action) {
   session.state = result.state;
   session.selection = null;
   if (session.state.turn !== previousTurn) session.deadline = null;
+  session.events.push(...result.events);
   session.log.push(...result.events.map((event) => describeEvent(event, playerNames())).filter(Boolean));
+  if (session.state.winner) finishGame();
+  showMistake(result.events);
   update();
+}
+
+// ---------------------------------------------------------------- aprendizado
+
+const isHumanMistake = (e) => (e.type === 'resolved' || e.type === 'claimed') && e.playerId === HUMAN.id && !e.correct;
+
+/** Abre "Vamos conferir" (que pausa a partida) quando o aluno erra um descarte. */
+function showMistake(events) {
+  const mistake = events.find(isHumanMistake);
+  if (!mistake || !preferences.showSteps() || session.state.winner) return;
+  document.getElementById('mistake-body').innerHTML = mistakeHtml(mistake);
+  dialogs.open('mistake');
+}
+
+function matchResult() {
+  return {
+    stats: matchStats(session.events, HUMAN.id),
+    placement: placement(session.state, HUMAN.id),
+    durationMs: (session.endedAt ?? Date.now()) - session.startedAt,
+  };
+}
+
+function recordMatch(finished) {
+  const { stats, placement: place, durationMs } = matchResult();
+  addToHistory({
+    date: new Date(session.startedAt).toISOString(),
+    difficultyLabel: session.difficulty.label,
+    bots: session.state.players.length - 1,
+    finished,
+    won: session.state.winner === HUMAN.id,
+    placement: place,
+    solved: stats.solved,
+    wrong: stats.wrong,
+    claimsWon: stats.claimsWon,
+    durationMs,
+  });
+}
+
+function finishGame() {
+  session.endedAt = Date.now();
+  recordMatch(true);
+}
+
+function quitGame() {
+  if (inGame()) recordMatch(false);
+  dialogs.closeAll();
+  showSetup();
+}
+
+function renderProgress() {
+  const history = loadHistory();
+  document.getElementById('progress-body').innerHTML = progressHtml(history, progressSummary(history));
+}
+
+function clearProgress() {
+  if (!window.confirm('Apagar todo o seu progresso salvo neste aparelho?')) return;
+  clearHistory();
+  renderProgress();
 }
 
 function update() {
@@ -96,6 +173,7 @@ function update() {
     selection: session.selection,
     log: session.log,
     timeLimit: session.timeLimit,
+    resultStats: session.state.winner ? matchStatsHtml(matchResult()) : '',
   });
   scheduleTimers();
 }
@@ -199,10 +277,15 @@ const HANDLERS = {
   'new-game': showSetup,
 };
 
+// Ações dentro dos diálogos, que ficam fora da tela da partida.
+const DIALOG_ACTIONS = {
+  quit: quitGame,
+  'clear-progress': clearProgress,
+};
+
 document.addEventListener('click', (event) => {
-  if (!event.target.closest('[data-action="quit"]')) return;
-  dialogs.closeAll();
-  showSetup();
+  const button = event.target.closest('dialog [data-action]');
+  if (button) DIALOG_ACTIONS[button.dataset.action]?.();
 });
 
 // Se a arte de uma carta não carregar, a carta volta a ser desenhada com cor e texto.

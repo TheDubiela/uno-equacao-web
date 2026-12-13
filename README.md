@@ -16,10 +16,10 @@ Nesta versão, o aluno joga sozinho contra 2 ou 3 bots, direto no navegador.
    - **Comprar:** compre uma carta verde ou de ação.
 3. **"Equação!":** quando a equação mudar, se tiver a solução, toque nela mesmo fora da sua vez.
 4. **"Última!":** ficou com 1 carta verde? Toque em "Última!" antes que alguém perceba, ou compre 2.
-5. Errou o descarte? A carta volta e você compra 1 verde.
+5. Errou o descarte? A carta volta, você compra 1 verde e o jogo mostra a resolução passo a passo (dá para desligar).
 6. Vence quem ficar sem cartas verdes primeiro.
 
-Na tela inicial dá para ligar um limite de 10 segundos por jogada.
+Na tela inicial dá para ligar um limite de 10 segundos por jogada. No fim de cada partida aparecem as suas estatísticas, e **Meu progresso** mostra a evolução entre as partidas (salvo só no aparelho, sem login).
 
 ## Rodar localmente
 
@@ -36,6 +36,7 @@ npm run simulate   # 1.000 partidas só entre bots, com a duração média
 ```
 src/engine/   regras do jogo (puras, sem interface): frações, baralhos, partida
 src/bots/     decisão de jogada e níveis de dificuldade dos bots
+src/learning/ passo a passo da resolução e estatísticas do aluno
 src/ui/       interface no navegador
 tests/        testes de cada regra de docs/regras.md
 scripts/      simulação de partidas e geração das imagens das cartas
@@ -65,6 +66,7 @@ Os nomes dos arquivos vêm de `src/ui/card-images.js`, a mesma função que o jo
 - [Plano do marco 1](.claude/plans/marco-1-partida-basica.plan.md)
 - [Plano do marco 2](.claude/plans/marco-2-regras-completas.plan.md)
 - [Plano do marco 3](.claude/plans/marco-3-visual-e-materiais.plan.md)
+- [Plano do marco 4](.claude/plans/marco-4-aprendizado.plan.md)
 - [Cartas para imprimir (PDF, frente e verso)](material/)
 
 ## Créditos

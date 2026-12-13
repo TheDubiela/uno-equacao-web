@@ -5,18 +5,16 @@ import {
   solution, currentPlayer, canDrawAction, canClaim, tableValues, findPlayer,
 } from '../engine/game.js';
 import { toFractionString, toDecimalString } from '../engine/fraction.js';
-import { formatEquation, formatSigned, SPECIAL_NAMES } from './format.js';
+import { escapeHtml, SPECIAL_NAMES } from './format.js';
+import { formatEquation, formatSigned } from '../learning/notation.js';
 import { cardImage, backImage } from './card-images.js';
-
-const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
 
 const LOG_LINES = 6;
 const SPECIAL_SYMBOLS = { invert: '±', skip: '⊘', reverse: '⇄', draw2: '+2' };
 
 /**
  * view: { state, humanId, difficultyLabel, selection: { kind: 'swap'|'invert', cardId } | null,
- *         log, timeLimit: boolean }
+ *         log, timeLimit: boolean, resultStats: html das estatísticas (só no fim) }
  */
 export function renderGame(root, view) {
   const ctx = buildContext(view);
@@ -187,7 +185,7 @@ function renderLog(log) {
   return `<ol class="log" aria-label="Últimas jogadas" aria-live="polite">${lines}</ol>`;
 }
 
-function renderResult({ state, humanId }) {
+function renderResult({ state, humanId, resultStats }) {
   const won = state.winner === humanId;
   const winner = findPlayer(state, state.winner);
   const { a, b } = tableValues(state);
@@ -196,6 +194,7 @@ function renderResult({ state, humanId }) {
       <div class="result__box">
         <h2>${won ? 'Você venceu! 🎉' : `${escapeHtml(winner.name)} venceu`}</h2>
         <p>A última equação era ${formatEquation(a, b)}, com x = ${toFractionString(solution(state))}.</p>
+        ${resultStats}
         <button class="button button--primary" data-action="new-game">Jogar de novo</button>
       </div>
     </div>`;

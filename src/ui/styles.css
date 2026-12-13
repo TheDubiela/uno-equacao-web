@@ -166,3 +166,18 @@ body:not(.cards-simple) .card--art > span:not(.card__badge) { display: none; }
 .download--red { background: var(--red-light); }
 .download--green { background: var(--green-light); }
 .download--purple { background: var(--purple-light); }
+
+/* ---------- Aprendizado ---------- */
+.steps { padding-left: 22px; margin: 6px 0; }
+.steps li { margin: 8px 0; }
+.steps__math { font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+.steps li .steps__math { display: block; }
+.steps__hint { display: block; font-size: 0.9rem; opacity: 0.8; }
+.mistake__check { background: #fdecea; border-radius: 10px; padding: 8px 10px; }
+.mistake__penalty { font-size: 0.9rem; opacity: 0.8; }
+.stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; text-align: left; margin: 12px 0 16px; }
+.stats dt { opacity: 0.8; }
+.stats dd { margin: 0; font-weight: 700; text-align: right; }
+.progress__compare { background: #eef6ee; border-radius: 10px; padding: 8px 10px; }
+.progress__table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 10px 0 14px; }
+.progress__table th, .progress__table td { padding: 5px 4px; text-align: left; border-bottom: 1px solid #e6e6e6; }

@@ -84,8 +84,8 @@ O jogo passa a ensinar, não só a conferir. Quando o aluno descarta uma carta v
 | Histórico corrompido no `localStorage` | Leitura com validação; se o dado for inválido, começa do zero |
 
 ## Acceptance Criteria
-- [ ] All tasks complete
-- [ ] `node --test` passa
-- [ ] Todo erro do aluno mostra o passo a passo da equação certa (inclusive com Inverte Sinal e em combo)
-- [ ] O fim da partida mostra as estatísticas, e o "Meu progresso" sobrevive a recarregar a página
-- [ ] Partida completa no navegador sem erros no console
+- [x] All tasks complete
+- [x] `node --test` passa
+- [x] Todo erro do aluno mostra o passo a passo da equação certa (inclusive com Inverte Sinal e em combo)
+- [x] O fim da partida mostra as estatísticas, e o "Meu progresso" sobrevive a recarregar a página
+- [x] Partida completa no navegador sem erros no console

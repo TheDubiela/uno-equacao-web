@@ -26,15 +26,17 @@
         </fieldset>
         <fieldset class="setup__style">
           <legend>Visual das cartas</legend>
-          <label><input type="radio" name="card-style" value="art" checked> Arte das cartas</label>
-          <label><input type="radio" name="card-style" value="simple"> Desenho simples</label>
+          <label><input type="radio" name="card-style" data-pref="card-style" value="art" checked> Arte das cartas</label>
+          <label><input type="radio" name="card-style" data-pref="card-style" value="simple"> Desenho simples</label>
         </fieldset>
+        <label class="setup__option"><input type="checkbox" data-pref="show-steps" checked> Mostrar a resolução quando eu errar</label>
         <label class="setup__option"><input type="checkbox" name="time-limit"> Limite de 10 segundos por jogada</label>
         <button type="submit" class="button button--primary">Começar partida</button>
       </form>
       <nav class="setup__links" aria-label="Materiais">
         <button class="button" data-open="rules">📖 Regras</button>
         <button class="button" data-open="downloads">⬇️ Baixar cartas</button>
+        <button class="button" data-open="progress">📈 Meu progresso</button>
       </nav>
     </section>
     <section id="game" class="game" hidden></section>
@@ -45,7 +47,9 @@
     <div class="dialog__stack">
       <button class="button" data-open="rules">📖 Regras</button>
       <button class="button" data-open="downloads">⬇️ Baixar cartas</button>
-      <label class="dialog__option"><input type="checkbox" id="simple-cards"> Desenho simples das cartas</label>
+      <button class="button" data-open="progress">📈 Meu progresso</button>
+      <label class="dialog__option"><input type="checkbox" data-pref="card-style"> Desenho simples das cartas</label>
+      <label class="dialog__option"><input type="checkbox" data-pref="show-steps"> Mostrar a resolução quando eu errar</label>
       <button class="button button--danger" data-action="quit">Sair da partida</button>
       <button class="button button--primary" data-close>Voltar ao jogo</button>
     </div>
@@ -108,6 +112,18 @@
       <li><a class="download download--green" href="material/Baralho_Verde_frente_e_verso_A4.pdf" download>Baralho C — Verde (solução x) <small>40 cartas · 5,0 MB</small></a></li>
       <li><a class="download download--purple" href="material/Baralho_Roxo_frente_e_verso_A4.pdf" download>Baralho D — Roxo (cartas especiais) <small>10 cartas · 1,5 MB</small></a></li>
     </ul>
+    <button class="button button--primary" data-close>Fechar</button>
+  </dialog>
+
+  <dialog id="mistake" class="dialog" aria-labelledby="mistake-title">
+    <h2 id="mistake-title">Vamos conferir</h2>
+    <div id="mistake-body" class="dialog__body"></div>
+    <button class="button button--primary" data-close>Entendi</button>
+  </dialog>
+
+  <dialog id="progress" class="dialog" aria-labelledby="progress-title">
+    <h2 id="progress-title">Meu progresso</h2>
+    <div id="progress-body" class="dialog__body"></div>
     <button class="button button--primary" data-close>Fechar</button>
   </dialog>
 

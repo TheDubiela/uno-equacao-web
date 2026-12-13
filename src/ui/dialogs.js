@@ -1,7 +1,8 @@
 // Diálogos do menu (Menu, Regras, Baixar cartas). Avisa quando o primeiro
 // diálogo abre e quando o último fecha, para a partida pausar e retomar.
 
-export function setupDialogs({ onFirstOpen, onAllClosed }) {
+/** `onOpen(id)` roda antes de mostrar o diálogo, para preencher o conteúdo. */
+export function setupDialogs({ onFirstOpen, onAllClosed, onOpen = () => {} }) {
   const dialogs = [...document.querySelectorAll('dialog')];
   const anyOpen = () => dialogs.some((d) => d.open);
 
@@ -9,6 +10,7 @@ export function setupDialogs({ onFirstOpen, onAllClosed }) {
     const dialog = document.getElementById(id);
     if (!dialog || dialog.open) return;
     if (!anyOpen()) onFirstOpen();
+    onOpen(id);
     dialog.showModal();
   }
 

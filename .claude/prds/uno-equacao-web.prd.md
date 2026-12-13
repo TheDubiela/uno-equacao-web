@@ -20,9 +20,9 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 ## Success Metrics
 | Metric | Target | How measured |
 |---|---|---|
-| Partidas concluídas (não abandonadas) | TBD — needs validation via teste com alunos | Contador local no navegador |
+| Partidas concluídas (não abandonadas) | TBD — needs validation via teste com alunos | "Meu progresso": partidas terminadas de iniciadas |
 | Equações resolvidas por partida | TBD — needs validation via teste com alunos | Contador local |
-| Taxa de acerto nos descartes, 1ª partida vs 5ª | Subir (valor TBD) | Estatísticas locais do jogador |
+| Taxa de acerto nos descartes, 1ª partida vs 5ª | Subir (valor TBD) | "Meu progresso": acerto das primeiras vs mais recentes |
 | Duração média de uma partida | 10–20 min | Tempo registrado localmente |
 
 ## Scope

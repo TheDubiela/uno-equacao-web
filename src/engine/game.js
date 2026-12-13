@@ -324,9 +324,10 @@ function takeFrom(hand, cardId) {
 /** Descarta (se certo) ou aplica a punição (se errado). Devolve se acertou. */
 function discardGreen(ctx, player, cardId, eventType) {
   const card = player.green.find((c) => c.id === cardId);
-  const expected = solution(ctx.s);
+  const equation = tableValues(ctx.s);
+  const expected = solutionFor(equation.a, equation.b);
   const correct = equals(card.value, expected);
-  ctx.events.push({ type: eventType, playerId: player.id, card, correct, expected });
+  ctx.events.push({ type: eventType, playerId: player.id, card, correct, expected, equation });
   if (correct) {
     ctx.s.greenDiscard.push(takeFrom(player.green, cardId));
   } else {
