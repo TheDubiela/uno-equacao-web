@@ -27,21 +27,84 @@
         <label class="setup__option"><input type="checkbox" name="time-limit"> Limite de 10 segundos por jogada</label>
         <button type="submit" class="button button--primary">Começar partida</button>
       </form>
-      <details class="setup__rules">
-        <summary>Como jogar</summary>
-        <ul>
-          <li><strong>Resolver:</strong> toque na carta verde que resolve a equação da mesa.</li>
-          <li><strong>Trocar:</strong> toque numa carta azul (a) ou vermelha (b) para trocar a da mesa. Se você tiver a solução da nova equação, toque nela para descartar junto (combo).</li>
-          <li><strong>Comprar:</strong> sem jogada boa, compre uma carta verde ou de ação.</li>
-          <li><strong>Cartas roxas:</strong> Inverte Sinal (troca o sinal do a ou do b), Pula, Inverte o Sentido e Compra 2.</li>
-          <li><strong>"Equação!":</strong> quando a equação mudar, se você tiver a solução, toque nela mesmo fora da sua vez.</li>
-          <li><strong>"Última!":</strong> ficou com 1 carta verde? Toque em "Última!" antes que alguém perceba, ou compre 2.</li>
-          <li>Errou o descarte? A carta volta e você compra 1 verde.</li>
-        </ul>
-      </details>
+      <nav class="setup__links" aria-label="Materiais">
+        <button class="button" data-open="rules">📖 Regras</button>
+        <button class="button" data-open="downloads">⬇️ Baixar cartas</button>
+      </nav>
     </section>
     <section id="game" class="game" hidden></section>
   </main>
+
+  <dialog id="menu" class="dialog dialog--menu" aria-label="Menu">
+    <h2>Menu</h2>
+    <div class="dialog__stack">
+      <button class="button" data-open="rules">📖 Regras</button>
+      <button class="button" data-open="downloads">⬇️ Baixar cartas</button>
+      <button class="button button--danger" data-action="quit">Sair da partida</button>
+      <button class="button button--primary" data-close>Voltar ao jogo</button>
+    </div>
+  </dialog>
+
+  <!-- Regras para o aluno. Ao mudar as regras, atualize também docs/regras.md. -->
+  <dialog id="rules" class="dialog" aria-labelledby="rules-title">
+    <h2 id="rules-title">Regras do Uno-Equação</h2>
+    <div class="dialog__body">
+      <h3>Objetivo</h3>
+      <p>Ficar sem cartas verdes antes dos outros jogadores.</p>
+
+      <h3>As cartas</h3>
+      <ul>
+        <li><span class="dot dot--blue"></span><strong>Azuis (a)</strong> e <span class="dot dot--red"></span><strong>vermelhas (b)</strong> formam a equação da mesa: <strong>ax + b = 0</strong>.</li>
+        <li><span class="dot dot--green"></span><strong>Verdes</strong> são as soluções x. Algumas são frações, por isso trazem também o decimal (5/2 = 2,50).</li>
+        <li><span class="dot dot--purple"></span><strong>Roxas</strong> são especiais: Inverte Sinal, Pula, Inverte o Sentido e Compra 2.</li>
+      </ul>
+
+      <h3>Começo</h3>
+      <p>Cada jogador recebe 5 cartas verdes e 3 cartas de ação (azuis, vermelhas ou roxas). Uma carta azul e uma vermelha vão para a mesa e formam a primeira equação.</p>
+
+      <h3>Na sua vez, faça uma jogada</h3>
+      <ol>
+        <li><strong>Resolver:</strong> toque na carta verde com a solução. Ex.: em 2x − 8 = 0, 2x = 8 e x = 4.</li>
+        <li><strong>Trocar:</strong> toque numa carta azul ou vermelha para trocar a da mesa. O jogo mostra a nova equação. Se você tiver a solução dela, toque nessa carta verde para descartar junto (combo).</li>
+        <li><strong>Especial:</strong> jogue uma carta roxa.</li>
+        <li><strong>Comprar:</strong> compre uma carta verde ou de ação e passe a vez.</li>
+      </ol>
+
+      <h3>Cartas roxas</h3>
+      <ul>
+        <li><strong>Inverte Sinal:</strong> troca o sinal do a ou do b da mesa. A solução vira −x. A carta da mesa ganha o selo ±.</li>
+        <li><strong>Pula:</strong> o próximo jogador perde a vez.</li>
+        <li><strong>Inverte o Sentido:</strong> a ordem dos turnos muda de direção.</li>
+        <li><strong>Compra 2:</strong> o próximo compra 2 cartas verdes e perde a vez, a não ser que responda com outro Compra 2. Aí o seguinte compra 4.</li>
+      </ul>
+
+      <h3>"Equação!"</h3>
+      <p>Quando alguém troca uma carta da mesa ou usa Inverte Sinal, a equação muda. Se você tiver a solução da nova equação, toque nela na hora, mesmo fora da sua vez. Vale quem for mais rápido.</p>
+
+      <h3>"Última!"</h3>
+      <p>Ficou com 1 carta verde? Toque em <strong>Última!</strong>. Se esquecer e alguém perceber antes da próxima jogada, você compra 2 cartas verdes. Se um bot esquecer, aparece o botão <strong>Denunciar</strong>.</p>
+
+      <h3>Errou?</h3>
+      <p>Se a carta verde não for a solução, ela volta para a sua mão e você compra 1 carta verde.</p>
+
+      <h3>Tempo</h3>
+      <p>Na tela inicial dá para ligar um limite de 10 segundos por jogada. Se o tempo acabar, você compra 1 carta verde.</p>
+    </div>
+    <button class="button button--primary" data-close>Fechar</button>
+  </dialog>
+
+  <dialog id="downloads" class="dialog" aria-labelledby="downloads-title">
+    <h2 id="downloads-title">Baixar cartas para imprimir</h2>
+    <p>PDFs em A4, frente e verso. Imprima em papel 180 g/m² ou mais grosso, virando pela borda longa.</p>
+    <ul class="downloads">
+      <li><a class="download download--blue" href="material/Baralho_Azul_frente_e_verso_A4.pdf" download>Baralho A — Azul (coeficiente a) <small>16 cartas · 2,2 MB</small></a></li>
+      <li><a class="download download--red" href="material/Baralho_Vermelho_frente_e_verso_A4.pdf" download>Baralho B — Vermelho (termo b) <small>24 cartas · 3,0 MB</small></a></li>
+      <li><a class="download download--green" href="material/Baralho_Verde_frente_e_verso_A4.pdf" download>Baralho C — Verde (solução x) <small>40 cartas · 5,0 MB</small></a></li>
+      <li><a class="download download--purple" href="material/Baralho_Roxo_frente_e_verso_A4.pdf" download>Baralho D — Roxo (cartas especiais) <small>10 cartas · 1,5 MB</small></a></li>
+    </ul>
+    <button class="button button--primary" data-close>Fechar</button>
+  </dialog>
+
   <script type="module" src="src/ui/app.js"></script>
 </body>
 </html>

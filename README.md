@@ -38,10 +38,23 @@ src/engine/   regras do jogo (puras, sem interface): frações, baralhos, partid
 src/bots/     decisão de jogada e níveis de dificuldade dos bots
 src/ui/       interface no navegador
 tests/        testes de cada regra de docs/regras.md
-scripts/      simulação de partidas
+scripts/      simulação de partidas e geração das imagens das cartas
+assets/cards/ arte das cartas (WebP gerado a partir de material/)
+material/     PDFs das cartas para imprimir
 ```
 
 O motor de regras não conhece a interface nem o relógio: toda jogada é uma ação simples aplicada ao estado por `applyAction`. Isso permite reaproveitar as mesmas regras num futuro modo online.
+
+### Imagens das cartas
+
+As imagens em `assets/cards/` são recortadas dos PDFs de `material/`. Se os PDFs mudarem, gere de novo (precisa de Python com Pillow e do `pdftoppm`):
+
+```bash
+python3 scripts/build-card-images.py          # recria assets/cards/
+python3 scripts/build-card-images.py --sheet  # também cria card-sheet.png para conferir
+```
+
+Os nomes dos arquivos vêm de `src/ui/card-images.js`, a mesma função que o jogo usa.
 
 ## Documentos
 
@@ -49,6 +62,7 @@ O motor de regras não conhece a interface nem o relógio: toda jogada é uma a�
 - [Regras do jogo](docs/regras.md) — especificação funcional das regras.
 - [Plano do marco 1](.claude/plans/marco-1-partida-basica.plan.md)
 - [Plano do marco 2](.claude/plans/marco-2-regras-completas.plan.md)
+- [Plano do marco 3](.claude/plans/marco-3-visual-e-materiais.plan.md)
 - [Cartas para imprimir (PDF, frente e verso)](material/)
 
 ## Créditos

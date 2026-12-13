@@ -74,8 +74,8 @@ python3 -m http.server 8000            # partida manual no celular
 | Regras para o aluno ficam diferentes de `docs/regras.md` | Média | Texto do aluno escrito a partir de `docs/regras.md`, com aviso no topo de `docs/regras.md` para atualizar os dois juntos |
 
 ## Acceptance
-- [ ] All tasks complete
-- [ ] `node --test` passa
-- [ ] Todas as cartas dos 4 baralhos aparecem com a arte certa (folha de contato conferida)
-- [ ] Regras e downloads acessíveis na tela inicial e durante a partida
-- [ ] Partida completa no navegador sem erros no console
+- [x] All tasks complete
+- [x] `node --test` passa
+- [x] Todas as cartas dos 4 baralhos aparecem com a arte certa (folha de contato conferida)
+- [x] Regras e downloads acessíveis na tela inicial e durante a partida
+- [x] Partida completa no navegador sem erros no console

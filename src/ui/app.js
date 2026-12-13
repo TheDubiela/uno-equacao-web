@@ -6,6 +6,7 @@ import { chooseClaim, chooseDenounce } from '../bots/reactions.js';
 import { DIFFICULTIES, pickDelay, reactionWindowMs } from '../bots/difficulty.js';
 import { renderGame, renderCountdown } from './render.js';
 import { describeEvent } from './format.js';
+import { setupDialogs } from './dialogs.js';
 
 const HUMAN = { id: 'voce', name: 'Você', isBot: false };
 const BOT_NAMES = ['Bot Ana', 'Bot Beto', 'Bot Caio'];
@@ -25,7 +26,11 @@ const session = {
   timers: [],
   countdown: null,
   deadline: null,
+  paused: false,
+  remainingOnPause: null,
 };
+
+const dialogs = setupDialogs({ onFirstOpen: pause, onAllClosed: resume });
 
 // ---------------------------------------------------------------- ciclo da partida
 
@@ -44,9 +49,28 @@ function startGame({ botCount, difficultyId, timeLimit }) {
 
 function showSetup() {
   clearTimers();
+  session.state = null;
   gameScreen.hidden = true;
   gameScreen.replaceChildren();
   setupScreen.hidden = false;
+}
+
+const inGame = () => Boolean(session.state) && !session.state.winner;
+
+/** Abrir um diálogo durante a partida para bots e cronômetro (decisão 5 do plano do marco 3). */
+function pause() {
+  if (!inGame()) return;
+  session.paused = true;
+  session.remainingOnPause = session.deadline ? session.deadline - Date.now() : null;
+  clearTimers();
+}
+
+function resume() {
+  if (!session.paused) return;
+  session.paused = false;
+  if (session.remainingOnPause != null) session.deadline = Date.now() + session.remainingOnPause;
+  session.remainingOnPause = null;
+  if (inGame()) scheduleTimers();
 }
 
 /** Aplica uma ação; ações atrasadas que já não valem são ignoradas. */
@@ -89,7 +113,7 @@ function later(ms, fn) {
 
 function scheduleTimers() {
   clearTimers();
-  if (session.state.winner) return;
+  if (session.state.winner || session.paused) return;
   scheduleBotReactions();
   if (currentPlayer(session.state).isBot) scheduleBotTurn();
   else if (session.timeLimit) scheduleTurnLimit();
@@ -172,6 +196,20 @@ const HANDLERS = {
   denounce: (button) => dispatch({ type: 'denounce', playerId: HUMAN.id, targetId: button.dataset.target }),
   'new-game': showSetup,
 };
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('[data-action="quit"]')) return;
+  dialogs.closeAll();
+  showSetup();
+});
+
+// Se a arte de uma carta não carregar, a carta volta a ser desenhada com cor e texto.
+gameScreen.addEventListener('error', (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  image.closest('.card--art')?.classList.remove('card--art');
+  image.remove();
+}, true);
 
 gameScreen.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');

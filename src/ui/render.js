@@ -6,6 +6,7 @@ import {
 } from '../engine/game.js';
 import { toFractionString, toDecimalString } from '../engine/fraction.js';
 import { formatEquation, formatSigned, SPECIAL_NAMES } from './format.js';
+import { cardImage, backImage } from './card-images.js';
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
@@ -62,6 +63,7 @@ function renderStatus({ state, humanId, difficultyLabel, myTurn, timeLimit }) {
     <header class="status">
       <span class="status__turn ${player.id === humanId ? 'status__turn--me' : ''}">${escapeHtml(text)}${clock}</span>
       <span class="status__difficulty">${direction} Bots: ${escapeHtml(difficultyLabel)}</span>
+      <button class="button button--small" data-open="menu" aria-label="Abrir menu">☰ Menu</button>
     </header>`;
 }
 
@@ -71,8 +73,8 @@ function renderOpponents({ state, humanId }) {
     .map((p) => `
       <li class="opponent ${currentPlayer(state).id === p.id && !state.winner ? 'opponent--active' : ''}">
         <span class="opponent__name">${escapeHtml(p.name)}</span>
-        <span class="opponent__count opponent__count--green" title="cartas verdes">${p.green.length}</span>
-        <span class="opponent__count opponent__count--action" title="cartas de ação">${p.action.length}</span>
+        ${renderPile('C', p.green.length, 'cartas verdes')}
+        ${renderPile('A', p.action.length, 'cartas de ação')}
         ${p.calledLast ? '<span class="opponent__badge">Última!</span>' : ''}
       </li>`)
     .join('');
@@ -87,12 +89,13 @@ function renderTable({ state, selectedCard, selection }) {
   return `
     <section class="table" aria-label="Mesa">
       <div class="table__cards">
-        ${renderTermCard({ ...state.table.a, value: a })}
-        ${renderTermCard({ ...state.table.b, value: b })}
+        ${renderPile('C', state.greenPile.length, 'Monte verde')}
+        ${renderTermCard(state.table.a, state.table.signs.a === -1)}
+        ${renderTermCard(state.table.b, state.table.signs.b === -1)}
+        ${renderPile('A', state.actionPile.length, 'Monte de ação')}
       </div>
       <p class="table__equation" aria-live="polite">${formatEquation(a, b)}</p>
       ${preview}
-      <p class="table__piles">Monte verde: ${state.greenPile.length} · Monte de ação: ${state.actionPile.length}</p>
     </section>`;
 }
 
@@ -200,19 +203,40 @@ function renderResult({ state, humanId }) {
 
 // ---------------------------------------------------------------- cartas
 
+/** Arte da carta física; se a imagem falhar, app.js remove card--art e o texto aparece. */
+function art(card) {
+  return `<img class="card__art" src="${cardImage(card)}" alt="" draggable="false">`;
+}
+
 function renderGreenCard(card, disabled) {
   const isInteger = card.value.d === 1;
   return `
-    <button class="card card--green" data-action="play-green" data-card="${card.id}" ${disabled ? 'disabled' : ''}
+    <button class="card card--green card--art" data-action="play-green" data-card="${card.id}" ${disabled ? 'disabled' : ''}
       aria-label="Carta verde ${toFractionString(card.value)}">
+      ${art(card)}
       <span class="card__main">${toFractionString(card.value)}</span>
       ${isInteger ? '' : `<span class="card__sub">${toDecimalString(card.value)}</span>`}
     </button>`;
 }
 
-function renderTermCard(card) {
+function renderTermCard(card, inverted) {
   const { color, term } = termStyle(card);
-  return `<div class="card card--${color} card--table">${termContent(card, term)}</div>`;
+  const badge = inverted
+    ? '<span class="card__badge" title="sinal invertido pelo Inverte Sinal">±</span>'
+    : '';
+  const label = `Mesa, ${term} = ${formatSigned(card.value * (inverted ? -1 : 1))}${inverted ? ' (sinal invertido)' : ''}`;
+  return `
+    <div class="card card--${color} card--table card--art" role="img" aria-label="${label}">
+      ${art(card)}${termContent(card, term)}${badge}
+    </div>`;
+}
+
+function renderPile(color, count, label) {
+  return `
+    <span class="pile" title="${label}: ${count}" aria-label="${label}: ${count}">
+      <img class="pile__back" src="${backImage(color)}" alt="">
+      <span class="pile__count">${count}</span>
+    </span>`;
 }
 
 function renderHandActionCard(card, { disabled, selected }) {
@@ -223,9 +247,9 @@ function renderHandActionCard(card, { disabled, selected }) {
     ? `<span class="card__main">${SPECIAL_SYMBOLS[card.kind]}</span><span class="card__sub">${SPECIAL_NAMES[card.kind]}</span>`
     : termContent(card, termStyle(card).term);
   return `
-    <button class="card card--${color} ${selected ? 'card--selected' : ''}" data-action="select-action"
+    <button class="card card--${color} card--art ${selected ? 'card--selected' : ''}" data-action="select-action"
       data-card="${card.id}" ${disabled ? 'disabled' : ''} aria-pressed="${selected}"
-      aria-label="Carta ${escapeHtml(label)}">${content}</button>`;
+      aria-label="Carta ${escapeHtml(label)}">${art(card)}${content}</button>`;
 }
 
 function termStyle(card) {

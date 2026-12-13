@@ -2,6 +2,8 @@
 
 Esta é a especificação funcional das regras, tirada do manual do jogo físico. A versão web deve seguir exatamente estas regras. Pontos marcados com **[web]** são decisões específicas da versão digital, e pontos marcados com **[aberto]** ainda precisam de decisão.
 
+> Ao mudar uma regra aqui, atualize também o texto para o aluno no diálogo "Regras" do `index.html`.
+
 ## 1. Baralhos
 
 ### A — Azul (coeficiente a), 16 cartas
