@@ -43,8 +43,8 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 |---|---|---|---|---|
 | 1 | Partida básica | O aluno joga uma partida inteira contra bots usando Resolver, Trocar e Comprar, e vence ou perde | complete | `.claude/plans/marco-1-partida-basica.plan.md` |
 | 2 | Regras completas | Cartas especiais, interrupção "Equação!", "Última!" e punições funcionam como no manual | complete | `.claude/plans/marco-2-regras-completas.plan.md` |
-| 3 | Visual e materiais | As cartas do jogo usam a mesma arte das cartas físicas, e o menu tem "Regras" (leitura no jogo) e "Baixar cartas" (PDFs para imprimir) | in-progress | `.claude/plans/marco-3-visual-e-materiais.plan.md` |
-| 4 | Aprendizado | Ao errar, o aluno vê a resolução passo a passo; ao fim, vê suas estatísticas da partida | pending | — |
+| 3 | Visual e materiais | As cartas do jogo usam a mesma arte das cartas físicas, e o menu tem "Regras" (leitura no jogo) e "Baixar cartas" (PDFs para imprimir) | complete | `.claude/plans/marco-3-visual-e-materiais.plan.md` |
+| 4 | Aprendizado | Ao errar, o aluno vê a resolução passo a passo; ao fim, vê suas estatísticas da partida | in-progress | `.claude/plans/marco-4-aprendizado.plan.md` |
 | 5 | Publicação | O jogo está no ar num link público, jogável no celular | pending | — |
 | 6 | Online (futuro) | Amigos jogam juntos, cada um no seu aparelho | pending | — |
 
@@ -59,11 +59,11 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 - [x] O limite de 10 segundos por jogada é **opcional** (desligado ou ligado nas configurações da partida).
 - [x] A janela de reação da interrupção "Equação!" **depende da dificuldade dos bots**: quanto mais difícil, mais rápido o bot interrompe.
 - [x] As cartas verdes mostram **fração e decimal**, como nas cartas físicas (ex.: 5/2 e 2,50).
+- [x] O visual usa a **arte das cartas físicas**, com opção de desenho simples (marco 3).
 
 ## Open Questions
 - [ ] Os valores iniciais de dificuldade dos bots são bons? — needs validation via teste com alunos.
 - [ ] O professor precisa de algum jeito de ver o progresso do aluno, mesmo sem login?
-- [ ] O visual deve reaproveitar a arte das cartas físicas?
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |
