@@ -45,8 +45,8 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 | 2 | Regras completas | Cartas especiais, interrupção "Equação!", "Última!" e punições funcionam como no manual | complete | `.claude/plans/marco-2-regras-completas.plan.md` |
 | 3 | Visual e materiais | As cartas do jogo usam a mesma arte das cartas físicas, e o menu tem "Regras" (leitura no jogo) e "Baixar cartas" (PDFs para imprimir) | complete | `.claude/plans/marco-3-visual-e-materiais.plan.md` |
 | 4 | Aprendizado | Ao errar, o aluno vê a resolução passo a passo; ao fim, vê suas estatísticas da partida | complete | `.claude/plans/marco-4-aprendizado.plan.md` |
-| 5 | Mesa de jogo | A partida parece o jogo na mesa: bots sentados em volta, equação no centro, mão em leque e cartas que se movem | in-progress | `.claude/plans/marco-5-mesa.plan.md` |
-| 6 | Publicação | O jogo está no ar num link público, jogável no celular | pending | — |
+| 5 | Mesa de jogo | A partida parece o jogo na mesa: bots sentados em volta, equação no centro, mão em leque e cartas que se movem | complete | `.claude/plans/marco-5-mesa.plan.md` |
+| 6 | Publicação | O jogo está no ar num link público, instalável no celular e jogável sem internet | in-progress | `.claude/plans/marco-6-publicacao.plan.md` |
 | 7 | Online (futuro) | Amigos jogam juntos, cada um no seu aparelho | pending | — |
 
 ### Marco 3 — Visual e materiais (requisitos)
