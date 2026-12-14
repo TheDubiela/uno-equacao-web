@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esboço — mesa</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #2b1a10; color: #fff; height: 100vh; overflow: hidden; }
+  .screen { height: 100vh; display: grid; grid-template-rows: auto 1fr auto; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #1c110a; }
+  .topbar b { color: #f2b705; }
+  .menu { background: rgba(255,255,255,.12); border: none; color: #fff; padding: 6px 12px; border-radius: 999px; font: inherit; }
+
+  /* A mesa: feltro verde com borda de madeira */
+  .table {
+    position: relative; margin: 10px 10px 0; border-radius: 46% 46% 28px 28px / 22% 22% 28px 28px;
+    background: radial-gradient(ellipse at 50% 42%, #2f8a5a 0%, #1c6a42 45%, #0f4429 100%);
+    box-shadow: inset 0 0 0 10px #6b3f1f, inset 0 0 0 13px #8a5a2e, inset 0 0 40px 18px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.5);
+  }
+  .table::after { /* textura do feltro */
+    content: ''; position: absolute; inset: 13px; border-radius: inherit; pointer-events: none; opacity: .18;
+    background: repeating-linear-gradient(45deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px);
+  }
+
+  .seat { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 2; }
+  .seat--top { top: 22px; left: 50%; transform: translateX(-50%); }
+  .seat--left { top: 150px; left: 22px; }
+  .seat--right { top: 150px; right: 22px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #f3f1ec; color: #1d1d1f; display: grid; place-items: center; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .seat--active .avatar { box-shadow: 0 0 0 3px #f2b705, 0 0 18px 4px rgba(242,183,5,.7); }
+  .seat__name { font-size: .8rem; font-weight: 700; text-shadow: 0 1px 2px #000; }
+  .fan { position: relative; height: 40px; width: 70px; }
+  .fan img { position: absolute; width: 28px; height: 40px; border-radius: 3px; left: 50%; top: 0; transform-origin: 50% 120%; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .count { position: absolute; right: -4px; bottom: -6px; background: #1d1d1f; border: 2px solid #f2b705; border-radius: 999px; font-size: .7rem; font-weight: 800; padding: 0 5px; }
+  .bubble { position: absolute; top: -10px; left: 44px; background: #fff; color: #1d1d1f; font-weight: 800; font-size: .75rem; padding: 4px 8px; border-radius: 10px 10px 10px 2px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+
+  /* Centro da mesa */
+  .center { position: absolute; left: 0; right: 0; top: 245px; display: grid; justify-items: center; gap: 10px; z-index: 1; }
+  .ring { position: absolute; top: 205px; left: 50%; width: 300px; height: 230px; transform: translateX(-50%); border-radius: 50%; border: 2px dashed rgba(255,255,255,.18); }
+  .ring::before { content: '↻'; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 1.4rem; color: rgba(255,255,255,.45); }
+  .equation-cards { display: flex; gap: 8px; align-items: center; }
+  .equation-cards img { width: 74px; height: 104px; border-radius: 7px; box-shadow: 0 6px 12px rgba(0,0,0,.45); }
+  .equation-cards img:first-child { transform: rotate(-4deg); }
+  .equation-cards img:last-child { transform: rotate(3deg); }
+  .plaque { background: #23302a; border: 3px solid #6b3f1f; border-radius: 8px; padding: 4px 16px; font-family: 'Chalkboard SE', 'Comic Sans MS', cursive; font-size: 1.5rem; color: #f8f6ee; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+
+  .piles { display: flex; gap: 22px; align-items: flex-end; margin-top: 2px; }
+  .pile { position: relative; width: 52px; height: 74px; }
+  .pile img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 5px; }
+  .pile img:nth-child(1) { transform: translate(4px, 4px); filter: brightness(.6); }
+  .pile img:nth-child(2) { transform: translate(2px, 2px); filter: brightness(.8); }
+  .pile__label { position: absolute; top: 80px; width: 100%; text-align: center; font-size: .65rem; opacity: .85; }
+  .discard img { box-shadow: 0 3px 6px rgba(0,0,0,.5); }
+  .discard img:nth-child(1) { transform: rotate(-12deg); filter: none; }
+  .discard img:nth-child(2) { transform: rotate(8deg); filter: none; }
+  .discard img:nth-child(3) { transform: rotate(-2deg); }
+
+  .ticker { position: absolute; left: 24px; right: 24px; bottom: 16px; text-align: center; font-size: .8rem; background: rgba(0,0,0,.35); border-radius: 999px; padding: 6px 10px; z-index: 1; }
+
+  /* Mão do jogador */
+  .hand { position: relative; height: 180px; padding-bottom: 8px; }
+  .hand__label { position: absolute; top: 4px; left: 14px; font-size: .75rem; opacity: .7; }
+  .hand__fan { position: absolute; left: 0; right: 0; bottom: 18px; height: 150px; }
+  .hand__fan img { position: absolute; bottom: 0; width: 76px; height: 107px; border-radius: 7px; transform-origin: 50% 100%; box-shadow: -2px 3px 8px rgba(0,0,0,.5); }
+  .hand__fan img.lifted { box-shadow: 0 0 0 3px #f2b705, 0 10px 18px rgba(0,0,0,.6); }
+  .last { position: absolute; right: 12px; top: 0; background: #f2b705; color: #1d1d1f; border: none; font-weight: 800; padding: 8px 14px; border-radius: 999px; font: 800 .9rem system-ui; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <header class="topbar">
+    <span>Vez de <b>Bot Beto</b> · 0:07</span>
+    <button class="menu">☰ Menu</button>
+  </header>
+
+  <section class="table">
+    <div class="ring"></div>
+
+    <div class="seat seat--left">
+      <div class="avatar">A</div><span class="seat__name">Bot Ana</span>
+      <div class="fan" data-n="4"></div>
+    </div>
+    <div class="seat seat--top seat--active">
+      <div class="avatar">B</div><span class="seat__name">Bot Beto</span>
+      <div class="fan" data-n="6"></div>
+    </div>
+    <div class="seat seat--right">
+      <span class="bubble">Última!</span>
+      <div class="avatar">C</div><span class="seat__name">Bot Caio</span>
+      <div class="fan" data-n="1"></div>
+    </div>
+
+    <div class="center">
+      <div class="equation-cards">
+        <img src="../assets/cards/A/p2.webp" alt="">
+        <img src="../assets/cards/B/m8.webp" alt="">
+      </div>
+      <div class="plaque">2x − 8 = 0</div>
+      <div class="piles">
+        <div class="pile"><img src="../assets/cards/backs/C.webp"><img src="../assets/cards/backs/C.webp"><img src="../assets/cards/backs/C.webp"><span class="pile__label">Comprar verde</span></div>
+        <div class="pile discard"><img src="../assets/cards/C/m1_2.webp"><img src="../assets/cards/C/p10.webp"><img src="../assets/cards/C/p5_2.webp"><span class="pile__label">Descarte</span></div>
+        <div class="pile"><img src="../assets/cards/backs/A.webp"><img src="../assets/cards/backs/B.webp"><img src="../assets/cards/backs/D.webp"><span class="pile__label">Comprar ação</span></div>
+      </div>
+    </div>
+
+    <div class="ticker">Bot Ana trocou o b de +2 para −8.</div>
+  </section>
+
+  <section class="hand">
+    <span class="hand__label">Suas cartas</span>
+    <button class="last">Última!</button>
+    <div class="hand__fan">
+      <img src="../assets/cards/C/p4.webp" class="lifted" data-lift>
+      <img src="../assets/cards/C/m5_2.webp">
+      <img src="../assets/cards/C/p16.webp">
+      <img src="../assets/cards/C/m1_4.webp">
+      <img src="../assets/cards/C/p8_5.webp">
+      <img src="../assets/cards/A/m1.webp">
+      <img src="../assets/cards/B/p10.webp">
+      <img src="../assets/cards/D/draw2.webp">
+    </div>
+  </section>
+</div>
+<script>
+  // Leques dos adversários (versos) e da mão do jogador
+  document.querySelectorAll('.fan').forEach((fan) => {
+    const n = Number(fan.dataset.n);
+    const shown = Math.min(n, 5);
+    for (let i = 0; i < shown; i++) {
+      const img = document.createElement('img');
+      img.src = '../assets/cards/backs/C.webp';
+      const t = shown === 1 ? 0 : i / (shown - 1) - 0.5;
+      img.style.transform = `translateX(-50%) rotate(${t * 40}deg)`;
+      fan.append(img);
+    }
+    const count = document.createElement('span');
+    count.className = 'count'; count.textContent = n; fan.append(count);
+  });
+  const cards = [...document.querySelectorAll('.hand__fan img')];
+  const width = document.querySelector('.hand__fan').clientWidth;
+  const step = Math.min(56, (width - 76 - 48) / (cards.length - 1));
+  const start = (width - (step * (cards.length - 1) + 76)) / 2;
+  cards.forEach((img, i) => {
+    const t = i / (cards.length - 1) - 0.5;
+    const lift = img.dataset.lift !== undefined ? -26 : 0;
+    img.style.left = `${start + i * step}px`;
+    img.style.transform = `translateY(${t * t * 40 + lift}px) rotate(${t * 18}deg)`;
+  });
+</script>
+</body>
+</html>
