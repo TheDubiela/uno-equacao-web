@@ -44,6 +44,9 @@
 }
 
 * { box-sizing: border-box; }
+/* Foco visível para quem navega pelo teclado */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.setup :focus-visible, .dialog :focus-visible { outline-color: var(--blue-light); }
 /* [hidden] precisa vencer regras de display como .game { display: grid } */
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100dvh; background: radial-gradient(ellipse at 50% 0%, #3a2416, var(--wood) 70%); }
@@ -51,7 +54,7 @@ main { max-width: 760px; margin: 0 auto; }
 
 /* ---------- Tela inicial ---------- */
 .setup {
-  margin: 12px; padding: 22px 18px; color: #fff; border-radius: 28px;
+  margin: calc(12px + env(safe-area-inset-top)) 12px 12px; padding: 22px 18px; color: #fff; border-radius: 28px;
   background: radial-gradient(ellipse at 50% 30%, var(--felt-light), var(--felt) 50%, var(--felt-dark));
   box-shadow: inset 0 0 0 8px var(--rim), inset 0 0 0 11px var(--rim-light), inset 0 0 40px rgba(0, 0, 0, 0.4);
 }
@@ -67,6 +70,12 @@ main { max-width: 760px; margin: 0 auto; }
 .setup__option { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .setup__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .dialog__option { display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
+
+/* Aviso de versão nova */
+.update-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;
+  background: var(--cream); color: var(--ink); border-radius: var(--radius); padding: 8px 8px 8px 14px; font-weight: 600;
+}
 
 /* ---------- Botões ---------- */
 .button {
@@ -87,7 +96,10 @@ main { max-width: 760px; margin: 0 auto; }
 .game { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #fff; overflow: hidden; }
 
 /* Topo */
-.topbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--wood-dark); }
+.topbar {
+  display: flex; align-items: center; gap: 8px; background: var(--wood-dark);
+  padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+}
 .topbar__turn { flex: 1; font-size: 1rem; }
 .topbar__turn b { color: var(--accent); }
 .topbar__turn--me b { color: #7ee2a2; }
@@ -176,8 +188,8 @@ main { max-width: 760px; margin: 0 auto; }
 .stack__cards .back:nth-child(1) { transform: translate(4px, 4px); filter: brightness(0.6); }
 .stack__cards .back:nth-child(2) { transform: translate(2px, 2px); filter: brightness(0.8); }
 .stack__empty { position: absolute; inset: 0; border: 2px dashed rgba(255, 255, 255, 0.3); border-radius: 6px; }
-.stack__label { font-size: 0.68rem; opacity: 0.75; white-space: nowrap; }
-.stack--ready .stack__label { opacity: 1; font-weight: 800; color: var(--accent); }
+.stack__label { font-size: 0.68rem; opacity: 0.88; white-space: nowrap; }
+.stack--ready .stack__label { opacity: 1; font-weight: 800; color: #ffe07a; }
 .stack--ready .stack__cards { animation: ready 1.6s ease-in-out infinite; border-radius: 6px; }
 @keyframes ready { 50% { box-shadow: 0 0 14px 4px rgba(242, 183, 5, 0.55); } }
 .stack__count {
@@ -197,8 +209,9 @@ main { max-width: 760px; margin: 0 auto; }
   background: rgba(0, 0, 0, 0.75); border-radius: 12px; font-size: 0.8rem; line-height: 1.5; opacity: 0.95;
 }
 
-/* Avisos e escolhas: sobre a borda de baixo da mesa */
-.strip { position: absolute; left: 14px; right: 14px; bottom: 54px; z-index: 6; display: grid; gap: 6px; }
+/* Avisos e escolhas: no alto da mesa, sobre os lugares dos bots (só informativos),
+   para nunca cobrir os montes nem a mão, que o aluno precisa tocar */
+.strip { position: absolute; left: 14px; right: 14px; top: 16px; z-index: 6; display: grid; gap: 6px; }
 .notice {
   border-radius: var(--radius); padding: 9px 12px; background: var(--cream); color: var(--ink);
   border-left: 6px solid var(--accent); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
@@ -210,7 +223,7 @@ main { max-width: 760px; margin: 0 auto; }
 .notice--claim { border-left-color: var(--green-light); }
 
 /* Mão em leque */
-.hand { position: relative; container-type: inline-size; padding: 4px 0 6px; }
+.hand { position: relative; container-type: inline-size; padding: 4px 0 calc(6px + env(safe-area-inset-bottom)); }
 .hand__title { margin: 2px 14px; font-size: 0.75rem; opacity: 0.7; }
 .hand__last {
   position: absolute; right: 12px; top: -4px; z-index: 3; border: none; border-radius: 999px; cursor: pointer;
@@ -295,6 +308,8 @@ body:not(.cards-simple) .card--art > span:not(.card__badge) { display: none; }
 .dialog { border: none; border-radius: 18px; padding: 20px; max-width: min(560px, 92vw); max-height: 86vh; }
 .dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .dialog h2 { margin-top: 0; }
+.offline-note { background: #fdecea; border-radius: 10px; padding: 8px 10px; font-weight: 600; }
+.about__version { font-size: 0.85rem; color: var(--muted); }
 .dialog__body { overflow-y: auto; max-height: 60vh; line-height: 1.55; margin-bottom: 14px; padding-right: 4px; }
 .dialog__body h3 { margin: 16px 0 4px; font-size: 1rem; }
 .dialog__body p, .dialog__body ul, .dialog__body ol { margin: 4px 0; }

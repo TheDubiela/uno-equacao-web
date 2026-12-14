@@ -19,6 +19,8 @@ Nesta versão, o aluno joga sozinho contra 2 ou 3 bots, direto no navegador.
 5. Errou o descarte? A carta volta, você compra 1 verde e o jogo mostra a resolução passo a passo (dá para desligar).
 6. Vence quem ficar sem cartas verdes primeiro.
 
+Dá para instalar o jogo no celular (menu do navegador → "Adicionar à tela inicial") e jogar sem internet depois da primeira visita.
+
 Na tela inicial dá para ligar um limite de 10 segundos por jogada. No fim de cada partida aparecem as suas estatísticas, e **Meu progresso** mostra a evolução entre as partidas (salvo só no aparelho, sem login).
 
 ## Rodar localmente
@@ -46,6 +48,21 @@ material/     PDFs das cartas para imprimir
 
 O motor de regras não conhece a interface nem o relógio: toda jogada é uma ação simples aplicada ao estado por `applyAction`. Isso permite reaproveitar as mesmas regras num futuro modo online.
 
+### Publicar uma versão nova
+
+O jogo é publicado pelo GitHub Pages direto da branch `main`. Ele funciona sem internet porque o `sw.js` guarda os arquivos no celular, e a lista desses arquivos tem uma versão calculada pelo conteúdo. Antes de cada commit que muda o jogo:
+
+```bash
+npm run build:offline   # atualiza a lista e a versão em sw.js e src/version.js
+npm test                # falha se você esquecer o passo acima
+```
+
+Quem já abriu o jogo vê o aviso "Nova versão disponível" na tela inicial. Quem está no meio de uma partida só vê o aviso ao terminar.
+
+### Ícones e prévia do link
+
+Os ícones em `assets/icons/` saem da arte das cartas: `python3 scripts/build-icons.py`. A imagem da prévia (`assets/og-mesa.png`) é um print da mesa e só precisa mudar se o visual mudar.
+
 ### Imagens das cartas
 
 O jogador escolhe o visual na tela inicial ou no Menu da partida: **Arte das cartas** (padrão) ou **Desenho simples** (cor e texto). A escolha fica salva no aparelho.
@@ -68,6 +85,7 @@ Os nomes dos arquivos vêm de `src/ui/card-images.js`, a mesma função que o jo
 - [Plano do marco 3](.claude/plans/marco-3-visual-e-materiais.plan.md)
 - [Plano do marco 4](.claude/plans/marco-4-aprendizado.plan.md)
 - [Plano do marco 5](.claude/plans/marco-5-mesa.plan.md) e [esboço da mesa](docs/esboco-mesa.png)
+- [Plano do marco 6](.claude/plans/marco-6-publicacao.plan.md)
 - [Cartas para imprimir (PDF, frente e verso)](material/)
 
 ## Créditos

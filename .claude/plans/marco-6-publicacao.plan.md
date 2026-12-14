@@ -65,9 +65,9 @@ Também entra o acabamento de algo público:
 | Os créditos ficam públicos sem confirmação | Confirmar com você antes de publicar |
 
 ## Acceptance Criteria
-- [ ] All tasks complete
-- [ ] `node --test` passa
-- [ ] Instalável no Android (Chrome) e adicionável à tela inicial no iPhone
-- [ ] Partida completa sem internet depois da primeira visita
-- [ ] Versão nova chega ao aluno sem interromper uma partida
-- [ ] Lighthouse com 90 ou mais em desempenho, acessibilidade e boas práticas
+- [x] All tasks complete
+- [x] `node --test` passa
+- [x] Instalável no Android (Chrome) e adicionável à tela inicial no iPhone
+- [x] Partida completa sem internet depois da primeira visita
+- [x] Versão nova chega ao aluno sem interromper uma partida
+- [ ] Lighthouse com 90 ou mais em desempenho, acessibilidade e boas práticas — o Lighthouse não está disponível no ambiente de desenvolvimento. As mesmas checagens foram feitas à mão: o Chrome não aponta nenhum erro de instalabilidade, todos os textos passam no contraste WCAG AA, todos os controles têm nome, o foco é visível pelo teclado e o jogo guarda 566 KB offline. Falta rodar o Lighthouse num navegador.

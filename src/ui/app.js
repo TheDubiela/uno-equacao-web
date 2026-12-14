@@ -12,6 +12,10 @@ import { setupPreferences } from './preferences.js';
 import { matchStats, placement, progressSummary } from '../learning/stats.js';
 import { loadHistory, addToHistory, clearHistory } from './history.js';
 import { mistakeHtml, matchStatsHtml, progressHtml } from './learning-view.js';
+import { setupUpdates } from './updates.js';
+import { VERSION } from '../version.js';
+import { blueDeck, redDeck, greenDeck, purpleDeck } from '../engine/decks.js';
+import { cardImage, backImage } from './card-images.js';
 
 const HUMAN = { id: 'voce', name: 'Você', isBot: false };
 const BOT_NAMES = ['Bot Ana', 'Bot Beto', 'Bot Caio'];
@@ -42,6 +46,8 @@ const session = {
 const preferences = setupPreferences();
 const DIALOG_CONTENT = {
   progress: () => renderProgress(),
+  about: () => { document.getElementById('app-version').textContent = VERSION; },
+  downloads: () => { document.getElementById('downloads-offline').hidden = navigator.onLine; },
 };
 const dialogs = setupDialogs({
   onFirstOpen: pause,
@@ -328,3 +334,16 @@ document.getElementById('setup-form').addEventListener('submit', (event) => {
     timeLimit: form.get('time-limit') === 'on',
   });
 });
+
+// ---------------------------------------------------------------- publicação
+
+setupUpdates();
+
+/** Carrega a arte das cartas enquanto o aluno está na tela inicial. */
+function preloadCardArt() {
+  const decks = [blueDeck(), redDeck(), greenDeck(), purpleDeck()];
+  const paths = new Set([...decks.flat().map(cardImage), ...['A', 'B', 'C', 'D'].map(backImage)]);
+  paths.forEach((src) => { new Image().src = src; });
+}
+
+(window.requestIdleCallback ?? ((fn) => setTimeout(fn, 500)))(preloadCardArt);

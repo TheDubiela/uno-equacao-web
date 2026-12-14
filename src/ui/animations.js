@@ -9,6 +9,7 @@ const BUBBLE_MS = 1400;
 const MAX_GHOSTS = 3;
 const GHOST_STAGGER_MS = 70;
 const EASING = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+const BUBBLE_HALF_WIDTH_PX = 50;
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -113,7 +114,9 @@ function showBubble({ at, text }) {
   const bubble = document.createElement('span');
   bubble.className = 'bubble flying';
   bubble.textContent = text;
-  Object.assign(bubble.style, { left: `${at.left + at.width / 2}px`, top: `${at.top - 6}px` });
+  const center = at.left + at.width / 2;
+  const left = Math.min(Math.max(center, BUBBLE_HALF_WIDTH_PX), window.innerWidth - BUBBLE_HALF_WIDTH_PX);
+  Object.assign(bubble.style, { left: `${left}px`, top: `${at.top - 6}px`, translate: '-50% 0' });
   document.body.append(bubble);
   bubble.animate(
     [{ opacity: 0, scale: '0.6' }, { opacity: 1, scale: '1', offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],

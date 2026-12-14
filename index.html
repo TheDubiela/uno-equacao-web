@@ -2,14 +2,41 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Uno-Equação</title>
-  <meta name="description" content="Jogo de cartas para treinar equações do 1º grau (ax + b = 0).">
+  <meta name="description" content="Jogo de cartas para treinar equações do 1º grau (ax + b = 0) contra bots, no celular.">
+  <meta name="theme-color" content="#1c110a">
+
+  <!-- Aplicativo instalável -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Uno-Equação">
+
+  <!-- Prévia do link (WhatsApp, redes) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Uno-Equação">
+  <meta property="og:description" content="Jogo de cartas para treinar equações do 1º grau (ax + b = 0). Jogue contra bots no celular, até sem internet.">
+  <meta property="og:url" content="https://thedubiela.github.io/uno-equacao-web/">
+  <meta property="og:image" content="https://thedubiela.github.io/uno-equacao-web/assets/og-mesa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mesa do Uno-Equação com cartas e a equação 2x − 8 = 0">
+  <meta name="twitter:card" content="summary_large_image">
+
   <link rel="stylesheet" href="src/ui/styles.css">
 </head>
 <body>
   <main id="app">
     <section id="setup" class="setup">
+      <div id="update-banner" class="update-banner" role="status" hidden>
+        <span>Nova versão disponível.</span>
+        <button class="button button--accent button--small" type="button">Atualizar</button>
+      </div>
       <h1 class="setup__title">Uno-Equação</h1>
       <p class="setup__lead">Descarte a carta verde com a solução de <strong>ax + b = 0</strong>. Quem ficar sem cartas verdes primeiro vence.</p>
       <form id="setup-form" class="setup__form">
@@ -37,6 +64,7 @@
         <button class="button" data-open="rules">📖 Regras</button>
         <button class="button" data-open="downloads">⬇️ Baixar cartas</button>
         <button class="button" data-open="progress">📈 Meu progresso</button>
+        <button class="button" data-open="about">ℹ️ Sobre</button>
       </nav>
     </section>
     <section id="game" class="game" hidden></section>
@@ -48,6 +76,7 @@
       <button class="button" data-open="rules">📖 Regras</button>
       <button class="button" data-open="downloads">⬇️ Baixar cartas</button>
       <button class="button" data-open="progress">📈 Meu progresso</button>
+      <button class="button" data-open="about">ℹ️ Sobre</button>
       <label class="dialog__option"><input type="checkbox" data-pref="card-style"> Desenho simples das cartas</label>
       <label class="dialog__option"><input type="checkbox" data-pref="show-steps"> Mostrar a resolução quando eu errar</label>
       <button class="button button--danger" data-action="quit">Sair da partida</button>
@@ -105,6 +134,7 @@
 
   <dialog id="downloads" class="dialog" aria-labelledby="downloads-title">
     <h2 id="downloads-title">Baixar cartas para imprimir</h2>
+    <p id="downloads-offline" class="offline-note" hidden>Você está sem internet. Os PDFs precisam de conexão para baixar.</p>
     <p>PDFs em A4, frente e verso. Imprima em papel 180 g/m² ou mais grosso, virando pela borda longa.</p>
     <ul class="downloads">
       <li><a class="download download--blue" href="material/Baralho_Azul_frente_e_verso_A4.pdf" download>Baralho A — Azul (coeficiente a) <small>16 cartas · 2,2 MB</small></a></li>
@@ -124,6 +154,18 @@
   <dialog id="progress" class="dialog" aria-labelledby="progress-title">
     <h2 id="progress-title">Meu progresso</h2>
     <div id="progress-body" class="dialog__body"></div>
+    <button class="button button--primary" data-close>Fechar</button>
+  </dialog>
+
+  <dialog id="about" class="dialog" aria-labelledby="about-title">
+    <h2 id="about-title">Sobre o Uno-Equação</h2>
+    <div class="dialog__body">
+      <p>Um jogo de cartas para treinar equações do 1º grau (<strong>ax + b = 0</strong>). Aqui você joga contra bots; as mesmas cartas podem ser impressas para jogar na mesa com a turma.</p>
+      <p>Jogo original criado por <strong>Emanuel Müller Bueno</strong> e <strong>João Vitor Dubiela</strong>, na disciplina de Informática na Educação.</p>
+      <p>Dá para instalar no celular (no menu do navegador, "Adicionar à tela inicial") e jogar sem internet depois da primeira visita. O seu progresso fica salvo só neste aparelho.</p>
+      <p>Código aberto: <a href="https://github.com/TheDubiela/uno-equacao-web" target="_blank" rel="noopener">github.com/TheDubiela/uno-equacao-web</a></p>
+      <p class="about__version">Versão <span id="app-version"></span></p>
+    </div>
     <button class="button button--primary" data-close>Fechar</button>
   </dialog>
 
