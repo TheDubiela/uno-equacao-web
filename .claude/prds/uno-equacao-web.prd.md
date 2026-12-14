@@ -46,7 +46,7 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 | 3 | Visual e materiais | As cartas do jogo usam a mesma arte das cartas físicas, e o menu tem "Regras" (leitura no jogo) e "Baixar cartas" (PDFs para imprimir) | complete | `.claude/plans/marco-3-visual-e-materiais.plan.md` |
 | 4 | Aprendizado | Ao errar, o aluno vê a resolução passo a passo; ao fim, vê suas estatísticas da partida | complete | `.claude/plans/marco-4-aprendizado.plan.md` |
 | 5 | Mesa de jogo | A partida parece o jogo na mesa: bots sentados em volta, equação no centro, mão em leque e cartas que se movem | complete | `.claude/plans/marco-5-mesa.plan.md` |
-| 6 | Publicação | O jogo está no ar num link público, instalável no celular e jogável sem internet | in-progress | `.claude/plans/marco-6-publicacao.plan.md` |
+| 6 | Publicação | O jogo está no ar num link público, instalável no celular e jogável sem internet | complete | `.claude/plans/marco-6-publicacao.plan.md` |
 | 7 | Online (futuro) | Amigos jogam juntos, cada um no seu aparelho | pending | — |
 
 ### Marco 3 — Visual e materiais (requisitos)
@@ -61,6 +61,8 @@ We'll know we're right when **alunos jogam partidas completas por vontade própr
 - [x] A janela de reação da interrupção "Equação!" **depende da dificuldade dos bots**: quanto mais difícil, mais rápido o bot interrompe.
 - [x] As cartas verdes mostram **fração e decimal**, como nas cartas físicas (ex.: 5/2 e 2,50).
 - [x] O visual usa a **arte das cartas físicas**, com opção de desenho simples (marco 3).
+- [x] Sugestões dos alunos chegam por **e-mail** (botão "Enviar sugestão" abre o app de e-mail com a mensagem pronta), sem servidor.
+- [ ] Online: adiado. Avaliado sem servidor via WebRTC com pareamento por QR code (anfitrião roda as regras); risco de Wi-Fi escolar bloquear conexão entre aparelhos — começar por um teste de viabilidade quando for retomado.
 
 ## Open Questions
 - [ ] Os valores iniciais de dificuldade dos bots são bons? — needs validation via teste com alunos.

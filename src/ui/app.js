@@ -13,6 +13,7 @@ import { matchStats, placement, progressSummary } from '../learning/stats.js';
 import { loadHistory, addToHistory, clearHistory } from './history.js';
 import { mistakeHtml, matchStatsHtml, progressHtml } from './learning-view.js';
 import { setupUpdates } from './updates.js';
+import { feedbackMailto } from './feedback.js';
 import { VERSION } from '../version.js';
 import { blueDeck, redDeck, greenDeck, purpleDeck } from '../engine/decks.js';
 import { cardImage, backImage } from './card-images.js';
@@ -338,6 +339,14 @@ document.getElementById('setup-form').addEventListener('submit', (event) => {
 // ---------------------------------------------------------------- publicação
 
 setupUpdates();
+
+document.getElementById('feedback-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  window.location.href = feedbackMailto({ kind: form.get('kind'), message: form.get('message'), version: VERSION });
+  event.target.reset();
+  event.target.closest('dialog').close();
+});
 
 /** Carrega a arte das cartas enquanto o aluno está na tela inicial. */
 function preloadCardArt() {

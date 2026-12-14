@@ -3,7 +3,7 @@
 // Os PDFs para imprimir não são guardados: precisam de internet.
 
 // <offline-files>
-const VERSION = '3fd747ffaa';
+const VERSION = 'bcf4c98c66';
 const FILES = [
   "./",
   "./assets/cards/A/m1.webp",
@@ -96,6 +96,7 @@ const FILES = [
   "./src/ui/card-images.js",
   "./src/ui/cards-view.js",
   "./src/ui/dialogs.js",
+  "./src/ui/feedback.js",
   "./src/ui/format.js",
   "./src/ui/hand-view.js",
   "./src/ui/history.js",

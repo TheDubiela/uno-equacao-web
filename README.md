@@ -21,7 +21,7 @@ Nesta versão, o aluno joga sozinho contra 2 ou 3 bots, direto no navegador.
 
 Dá para instalar o jogo no celular (menu do navegador → "Adicionar à tela inicial") e jogar sem internet depois da primeira visita.
 
-Na tela inicial dá para ligar um limite de 10 segundos por jogada. No fim de cada partida aparecem as suas estatísticas, e **Meu progresso** mostra a evolução entre as partidas (salvo só no aparelho, sem login).
+Na tela inicial dá para ligar um limite de 10 segundos por jogada. Sugestões e problemas podem ser enviados pelo botão **💡 Enviar sugestão**, que abre o app de e-mail com a mensagem pronta. No fim de cada partida aparecem as suas estatísticas, e **Meu progresso** mostra a evolução entre as partidas (salvo só no aparelho, sem login).
 
 ## Rodar localmente
 
