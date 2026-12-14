@@ -13,7 +13,7 @@ Nesta versão, o aluno joga sozinho contra 2 ou 3 bots, direto no navegador.
    - **Resolver:** toque na carta verde com a solução da equação da mesa.
    - **Trocar:** toque numa carta azul (a) ou vermelha (b) para trocar a da mesa. Se tiver a solução da nova equação, toque nela para descartar junto (combo).
    - **Especial:** jogue uma carta roxa — Inverte Sinal, Pula, Inverte o Sentido ou Compra 2.
-   - **Comprar:** compre uma carta verde ou de ação.
+   - **Comprar:** toque no monte verde ou no monte de ação, no centro da mesa.
 3. **"Equação!":** quando a equação mudar, se tiver a solução, toque nela mesmo fora da sua vez.
 4. **"Última!":** ficou com 1 carta verde? Toque em "Última!" antes que alguém perceba, ou compre 2.
 5. Errou o descarte? A carta volta, você compra 1 verde e o jogo mostra a resolução passo a passo (dá para desligar).
@@ -37,7 +37,7 @@ npm run simulate   # 1.000 partidas só entre bots, com a duração média
 src/engine/   regras do jogo (puras, sem interface): frações, baralhos, partida
 src/bots/     decisão de jogada e níveis de dificuldade dos bots
 src/learning/ passo a passo da resolução e estatísticas do aluno
-src/ui/       interface no navegador
+src/ui/       interface no navegador: mesa (table-view), mão (hand-view), cartas, animações
 tests/        testes de cada regra de docs/regras.md
 scripts/      simulação de partidas e geração das imagens das cartas
 assets/cards/ arte das cartas (WebP gerado a partir de material/)
@@ -67,6 +67,7 @@ Os nomes dos arquivos vêm de `src/ui/card-images.js`, a mesma função que o jo
 - [Plano do marco 2](.claude/plans/marco-2-regras-completas.plan.md)
 - [Plano do marco 3](.claude/plans/marco-3-visual-e-materiais.plan.md)
 - [Plano do marco 4](.claude/plans/marco-4-aprendizado.plan.md)
+- [Plano do marco 5](.claude/plans/marco-5-mesa.plan.md) e [esboço da mesa](docs/esboco-mesa.png)
 - [Cartas para imprimir (PDF, frente e verso)](material/)
 
 ## Créditos

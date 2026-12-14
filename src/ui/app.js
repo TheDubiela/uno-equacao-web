@@ -5,6 +5,7 @@ import { chooseAction } from '../bots/bot.js';
 import { chooseClaim, chooseDenounce } from '../bots/reactions.js';
 import { DIFFICULTIES, pickDelay, reactionWindowMs } from '../bots/difficulty.js';
 import { renderGame, renderCountdown } from './render.js';
+import { captureLayout, animateChanges } from './animations.js';
 import { describeEvent } from './format.js';
 import { setupDialogs } from './dialogs.js';
 import { setupPreferences } from './preferences.js';
@@ -27,6 +28,7 @@ const session = {
   timeLimit: false,
   selection: null,
   log: [],
+  logOpen: false,
   timers: [],
   countdown: null,
   deadline: null,
@@ -57,6 +59,7 @@ function startGame({ botCount, difficultyId, timeLimit }) {
   session.selection = null;
   session.deadline = null;
   session.events = [];
+  session.logOpen = false;
   session.startedAt = Date.now();
   session.endedAt = null;
   session.log = [`Partida começou. ${currentPlayer(session.state).name} começa.`];
@@ -96,6 +99,7 @@ function dispatch(action) {
   if (!action) return;
   const result = applyAction(session.state, action);
   if (!result.ok) return;
+  const before = captureLayout(gameScreen);
   const previousTurn = session.state.turn;
   session.state = result.state;
   session.selection = null;
@@ -105,6 +109,7 @@ function dispatch(action) {
   if (session.state.winner) finishGame();
   showMistake(result.events);
   update();
+  animateChanges(gameScreen, before, result.events, HUMAN.id);
 }
 
 // ---------------------------------------------------------------- aprendizado
@@ -165,17 +170,24 @@ function clearProgress() {
   renderProgress();
 }
 
+/** Redesenha a tela e reagenda bots e cronômetro. */
 function update() {
+  redraw();
+  scheduleTimers();
+}
+
+/** Só redesenha: escolher uma carta ou abrir o registro não mexe no tempo dos bots. */
+function redraw() {
   renderGame(gameScreen, {
     state: session.state,
     humanId: HUMAN.id,
     difficultyLabel: session.difficulty.label,
     selection: session.selection,
     log: session.log,
+    logOpen: session.logOpen,
     timeLimit: session.timeLimit,
     resultStats: session.state.winner ? matchStatsHtml(matchResult()) : '',
   });
-  scheduleTimers();
 }
 
 // ---------------------------------------------------------------- tempo
@@ -257,7 +269,7 @@ function selectActionCard(cardId) {
   }
   const kind = card.color === 'D' ? 'invert' : 'swap';
   session.selection = session.selection?.cardId === cardId ? null : { kind, cardId };
-  update();
+  redraw();
 }
 
 const HANDLERS = {
@@ -269,7 +281,11 @@ const HANDLERS = {
   }),
   'cancel-selection': () => {
     session.selection = null;
-    update();
+    redraw();
+  },
+  'toggle-log': () => {
+    session.logOpen = !session.logOpen;
+    redraw();
   },
   draw: (button) => dispatch({ type: 'draw', playerId: HUMAN.id, pile: button.dataset.pile }),
   'announce-last': () => dispatch({ type: 'announce-last', playerId: HUMAN.id }),
@@ -293,6 +309,7 @@ gameScreen.addEventListener('error', (event) => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement)) return;
   image.closest('.card--art')?.classList.remove('card--art');
+  image.closest('.back')?.classList.add('back--plain');
   image.remove();
 }, true);
 

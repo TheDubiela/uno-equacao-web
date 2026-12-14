@@ -61,6 +61,7 @@ As jogadas ganham movimento: as cartas voam da mão para a mesa e do monte para 
 |---|---|---|
 | `src/ui/layout.js` | CREATE | Posição e rotação de cada carta no leque; posição dos lugares por número de bots |
 | `tests/layout.test.js` | CREATE | O leque cabe na largura, não espreme abaixo do mínimo, é simétrico, e os lugares mudam para 2 ou 3 bots |
+| `src/ui/cards-view.js` | CREATE | HTML de uma carta (arte + desenho simples) e dos versos, usado na mesa e na mão |
 | `src/ui/table-view.js` | CREATE | Mesa, lugares dos bots, centro (equação, plaquinha, montes, descarte), faixa da última jogada |
 | `src/ui/hand-view.js` | CREATE | Leque da mão, faixa de ações, botão "Última!" |
 | `src/ui/render.js` | UPDATE | Só monta a tela a partir das duas partes e do resultado |
@@ -93,8 +94,8 @@ As jogadas ganham movimento: as cartas voam da mão para a mesa e do monte para 
 | Tocar no monte para comprar não é óbvio | Rótulo "Comprar" embaixo do monte, que acende na sua vez, e explicação nas Regras |
 
 ## Acceptance Criteria
-- [ ] All tasks complete
-- [ ] `node --test` passa
-- [ ] A partida parece uma mesa: bots em volta, equação no centro, mão em leque
-- [ ] Todas as ações dos marcos 1 a 4 continuam funcionando no navegador, sem erros no console
-- [ ] Funciona em 390 × 844 e em 360 × 640
+- [x] All tasks complete
+- [x] `node --test` passa
+- [x] A partida parece uma mesa: bots em volta, equação no centro, mão em leque
+- [x] Todas as ações dos marcos 1 a 4 continuam funcionando no navegador, sem erros no console
+- [x] Funciona em 390 × 844 e em 360 × 640

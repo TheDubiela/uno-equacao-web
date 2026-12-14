@@ -15,7 +15,7 @@
 
   /* A mesa: feltro verde com borda de madeira */
   .table {
-    position: relative; margin: 10px 10px 0; border-radius: 46% 46% 28px 28px / 22% 22% 28px 28px;
+    position: relative; margin: 10px 10px 0; border-radius: 46% / 20%;
     background: radial-gradient(ellipse at 50% 42%, #2f8a5a 0%, #1c6a42 45%, #0f4429 100%);
     box-shadow: inset 0 0 0 10px #6b3f1f, inset 0 0 0 13px #8a5a2e, inset 0 0 40px 18px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.5);
   }
@@ -37,7 +37,7 @@
   .bubble { position: absolute; top: -10px; left: 44px; background: #fff; color: #1d1d1f; font-weight: 800; font-size: .75rem; padding: 4px 8px; border-radius: 10px 10px 10px 2px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
 
   /* Centro da mesa */
-  .center { position: absolute; left: 0; right: 0; top: 245px; display: grid; justify-items: center; gap: 10px; z-index: 1; }
+  .center { position: absolute; left: 0; right: 0; top: 235px; display: grid; justify-items: center; gap: 10px; z-index: 1; }
   .ring { position: absolute; top: 205px; left: 50%; width: 300px; height: 230px; transform: translateX(-50%); border-radius: 50%; border: 2px dashed rgba(255,255,255,.18); }
   .ring::before { content: '↻'; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 1.4rem; color: rgba(255,255,255,.45); }
   .equation-cards { display: flex; gap: 8px; align-items: center; }
@@ -57,7 +57,7 @@
   .discard img:nth-child(2) { transform: rotate(8deg); filter: none; }
   .discard img:nth-child(3) { transform: rotate(-2deg); }
 
-  .ticker { position: absolute; left: 24px; right: 24px; bottom: 16px; text-align: center; font-size: .8rem; background: rgba(0,0,0,.35); border-radius: 999px; padding: 6px 10px; z-index: 1; }
+  .ticker { position: absolute; left: 50px; right: 50px; bottom: 44px; text-align: center; font-size: .8rem; background: rgba(0,0,0,.35); border-radius: 999px; padding: 6px 10px; z-index: 1; }
 
   /* Mão do jogador */
   .hand { position: relative; height: 180px; padding-bottom: 8px; }
